@@ -31,6 +31,14 @@ export function useSetSession() {
     );
 }
 
+// Re-reads the session, e.g. after a form also saved the user's WhatsApp
+// (the API normalizes it).
+export function useRefreshSession() {
+  const queryClient = useQueryClient();
+  return () =>
+    void queryClient.invalidateQueries({ queryKey: sessionQueryKey });
+}
+
 export const displayName = (user: SessionUser) =>
   [user.first_name, user.last_name].filter(Boolean).join(" ") ||
   user.username ||

@@ -2,17 +2,25 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/catalog", async (original) => ({
   ...(await original<typeof import("@/lib/catalog")>()),
-  getProducts: vi.fn(async () => ({
+  getProducts: vi.fn(async (query: { kind: string }) => ({
     count: 1,
     next: null,
     previous: null,
     results: [
       {
-        id: "p1",
+        id: query.kind === "service" ? "s1" : "p1",
         updated_at: "2026-10-01T00:00:00Z",
         main_image: null,
       },
     ],
+  })),
+}));
+vi.mock("@/lib/stores", () => ({
+  getStores: vi.fn(async () => ({
+    count: 1,
+    next: null,
+    previous: null,
+    results: [{ slug: "tienda-uno", banner: null }],
   })),
 }));
 vi.mock("@/lib/site", () => ({
@@ -33,6 +41,11 @@ describe("sitemap", () => {
         "https://servbo.test/en/sellers",
         "https://servbo.test/es/products/p1",
         "https://servbo.test/en/products/p1",
+        "https://servbo.test/es/services",
+        "https://servbo.test/en/buy",
+        "https://servbo.test/es/stores",
+        "https://servbo.test/es/services/s1",
+        "https://servbo.test/en/stores/tienda-uno",
       ]),
     );
     const product = entries.find(

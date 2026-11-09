@@ -26,6 +26,9 @@ export type SessionUser = {
   last_name: string | null;
   is_seller: boolean;
   is_client: boolean;
+  // Posts buy requests; turned on for free (POST /api/account/buyer/).
+  is_buyer: boolean;
+  whatsapp: string; // "" or digits with an optional leading "+"
   is_staff: boolean;
   is_email_verified: boolean;
   // Sign-in methods (openspec account-sign-in-methods).

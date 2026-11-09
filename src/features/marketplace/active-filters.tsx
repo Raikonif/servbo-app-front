@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { Category } from "@/lib/catalog";
 import {
   type CatalogQuery,
+  catalogBase,
   DEFAULT_SORT,
   isFiltered,
   isPriceSort,
@@ -24,6 +25,7 @@ export function ActiveFilters({
   categories: Category[];
 }) {
   const t = useTranslations("catalog");
+  const modalities = useTranslations("catalog.modality");
   const priceLabel = ({ min = "", max = "", currency }: CatalogQuery) => {
     const values = { min, max, currency: currency ?? "" };
     if (min && max) return t("active.priceRange", values);
@@ -59,6 +61,18 @@ export function ActiveFilters({
       href: refineHref(query, { inStock: false }),
     });
   }
+  if (query.modality) {
+    chips.push({
+      label: modalities(query.modality),
+      href: refineHref(query, { modality: undefined }),
+    });
+  }
+  if (query.city) {
+    chips.push({
+      label: query.city,
+      href: refineHref(query, { city: undefined }),
+    });
+  }
   if (query.sort !== DEFAULT_SORT) {
     // A price sort compares one currency, so say which.
     const sort = t(`sort.${query.sort}`);
@@ -76,7 +90,9 @@ export function ActiveFilters({
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <p aria-live="polite" className="mr-1 text-muted tabular-nums">
-        {t("active.count", { count })}
+        {query.kind === "service"
+          ? t("active.countServices", { count })
+          : t("active.count", { count })}
       </p>
       {chips.map((chip) => (
         <Link
@@ -93,7 +109,7 @@ export function ActiveFilters({
       {isFiltered(query) ? (
         <Link
           className="ml-1 font-medium text-muted underline-offset-4 hover:text-fg hover:underline"
-          href="/"
+          href={catalogBase(query.kind)}
           scroll={false}
         >
           {t("active.clearAll")}

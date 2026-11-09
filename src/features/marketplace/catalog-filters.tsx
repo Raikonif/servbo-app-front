@@ -8,13 +8,16 @@ import {
   type CatalogQuery,
   CURRENCIES,
   type Currency,
+  catalogBase,
   DEFAULT_CURRENCY,
+  MODALITIES,
   parseCatalogQuery,
   refineHref,
   SORTS,
   type Sort,
   sheetFilterCount,
 } from "@/lib/catalog-query";
+import { CITIES } from "@/lib/contact";
 
 const control =
   "min-h-10 rounded-full border border-line bg-surface px-3.5 text-sm text-fg outline-none transition focus:border-accent focus:ring-4 focus:ring-accent-soft";
@@ -96,6 +99,12 @@ function FiltersForm({
   const t = useTranslations("catalog");
   const locale = useLocale();
   const id = useId();
+  const isService = query.kind === "service";
+  // A city from a shared link stays selectable.
+  const cities: string[] =
+    query.city && !CITIES.some((city) => city === query.city)
+      ? [...CITIES, query.city]
+      : [...CITIES];
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [, startTransition] = useTransition();
@@ -110,6 +119,7 @@ function FiltersForm({
       Object.fromEntries(
         [...data.entries()].map(([key, value]) => [key, String(value)]),
       ),
+      query.kind,
     );
     startTransition(() => {
       router.push(
@@ -118,6 +128,8 @@ function FiltersForm({
           max: next.max,
           currency: next.currency,
           inStock: next.inStock,
+          modality: next.modality,
+          city: next.city,
           sort: next.sort,
         }),
         { scroll: false },
@@ -130,9 +142,9 @@ function FiltersForm({
 
   return (
     <form
-      action={getPathname({ href: "/", locale })}
+      action={getPathname({ href: catalogBase(query.kind), locale })}
       // Remount on address change so defaults follow Back and removed chips.
-      key={`${query.min}-${query.max}-${query.currency}-${query.inStock}-${query.sort}`}
+      key={`${query.min}-${query.max}-${query.currency}-${query.inStock}-${query.modality}-${query.city}-${query.sort}`}
       className={
         toolbar
           ? "flex flex-wrap items-end gap-3"
@@ -207,23 +219,72 @@ function FiltersForm({
         </div>
       </fieldset>
 
-      <label
-        className={`inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm text-fg ${
-          toolbar ? "" : "justify-between"
-        }`}
-        htmlFor={field("stock")}
-      >
-        <input
-          className="size-4 accent-[var(--accent-hover)]"
-          defaultChecked={query.inStock}
-          id={field("stock")}
-          name="in_stock"
-          onChange={toolbar ? apply : undefined}
-          type="checkbox"
-          value="true"
-        />
-        {t("filters.inStockOnly")}
-      </label>
+      {isService ? (
+        <>
+          <div className="flex flex-col gap-1.5">
+            <label
+              className="text-xs font-medium text-muted"
+              htmlFor={field("modality")}
+            >
+              {t("filters.modality")}
+            </label>
+            <select
+              className={control}
+              defaultValue={query.modality ?? ""}
+              id={field("modality")}
+              name="modality"
+              onChange={toolbar ? apply : undefined}
+            >
+              <option value="">{t("filters.anyModality")}</option>
+              {MODALITIES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`modality.${value}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label
+              className="text-xs font-medium text-muted"
+              htmlFor={field("city")}
+            >
+              {t("filters.city")}
+            </label>
+            <select
+              className={control}
+              defaultValue={query.city ?? ""}
+              id={field("city")}
+              name="city"
+              onChange={toolbar ? apply : undefined}
+            >
+              <option value="">{t("filters.anyCity")}</option>
+              {cities.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+          </div>
+        </>
+      ) : (
+        <label
+          className={`inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm text-fg ${
+            toolbar ? "" : "justify-between"
+          }`}
+          htmlFor={field("stock")}
+        >
+          <input
+            className="size-4 accent-[var(--accent-hover)]"
+            defaultChecked={query.inStock}
+            id={field("stock")}
+            name="in_stock"
+            onChange={toolbar ? apply : undefined}
+            type="checkbox"
+            value="true"
+          />
+          {t("filters.inStockOnly")}
+        </label>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <label

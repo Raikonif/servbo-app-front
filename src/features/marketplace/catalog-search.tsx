@@ -4,7 +4,11 @@ import { Search, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { getPathname, useRouter } from "@/i18n/navigation";
-import { type CatalogQuery, refineHref } from "@/lib/catalog-query";
+import {
+  type CatalogQuery,
+  catalogBase,
+  refineHref,
+} from "@/lib/catalog-query";
 
 const TYPING_PAUSE_MS = 350;
 
@@ -41,7 +45,7 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
   return (
     <search className="w-full max-w-xl">
       <form
-        action={getPathname({ href: "/", locale })}
+        action={getPathname({ href: catalogBase(query.kind), locale })}
         className="relative"
         onSubmit={(event) => {
           event.preventDefault();
@@ -49,7 +53,7 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
         }}
       >
         <label className="sr-only" htmlFor="catalog-search">
-          {t("label")}
+          {query.kind === "service" ? t("servicesLabel") : t("label")}
         </label>
         <Search
           aria-hidden
@@ -72,7 +76,11 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
               TYPING_PAUSE_MS,
             );
           }}
-          placeholder={t("placeholder")}
+          placeholder={
+            query.kind === "service"
+              ? t("servicesPlaceholder")
+              : t("placeholder")
+          }
           ref={input}
           type="search"
           value={value}
@@ -97,6 +105,12 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
         ) : null}
         {query.inStock ? (
           <input name="in_stock" type="hidden" value="true" />
+        ) : null}
+        {query.modality ? (
+          <input name="modality" type="hidden" value={query.modality} />
+        ) : null}
+        {query.city ? (
+          <input name="city" type="hidden" value={query.city} />
         ) : null}
         {query.sort !== "newest" ? (
           <input name="sort" type="hidden" value={query.sort} />

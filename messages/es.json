@@ -40,7 +40,21 @@
     "PROMO_PLAN": "Este código no aplica a ese paquete.",
     "NETWORK_ERROR": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
     "THROTTLED": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
-    "UNKNOWN": "Algo salió mal. Inténtalo de nuevo."
+    "UNKNOWN": "Algo salió mal. Inténtalo de nuevo.",
+    "NOT_BUYER": "Primero activa tu perfil de comprador (es gratis).",
+    "OWN_REQUEST": "No puedes ofertar en tu propia búsqueda.",
+    "REQUEST_NOT_OPEN": "Esta búsqueda ya no recibe ofertas.",
+    "ALREADY_OFFERED": "Ya enviaste una oferta para esta búsqueda.",
+    "NOT_PENDING": "Esto ya fue respondido. Actualiza la página para ver su estado.",
+    "TOO_MANY_OPEN": "Tienes 20 búsquedas abiertas, el máximo. Cierra alguna para publicar otra.",
+    "INVALID_LISTING": "Solo puedes adjuntar una de tus publicaciones activas.",
+    "OWN_LISTING": "No puedes pedir cotización de tu propio servicio.",
+    "NOT_A_SERVICE": "Esta publicación no es un servicio.",
+    "ALREADY_PENDING": "Ya tienes una consulta pendiente para este servicio.",
+    "NOT_PURCHASABLE": "Los servicios no se agregan al carrito: pide una cotización.",
+    "NOT_SELLER": "Esta acción es solo para vendedores.",
+    "STORE_EXISTS": "Ya tienes una tienda.",
+    "STORE_SUSPENDED": "Esta tienda está suspendida."
   },
   "fieldLabels": {
     "email": "Correo",
@@ -48,7 +62,19 @@
     "first_name": "Nombre",
     "last_name": "Apellido",
     "password": "Contraseña",
-    "password_confirmation": "Confirmación de contraseña"
+    "password_confirmation": "Confirmación de contraseña",
+    "whatsapp": "WhatsApp",
+    "price": "Precio",
+    "message": "Mensaje",
+    "title": "Título",
+    "description": "Descripción",
+    "quantity": "Cantidad",
+    "budget_max": "Presupuesto",
+    "city": "Ciudad",
+    "preferred_date": "Fecha preferida",
+    "listing": "Publicación",
+    "category": "Categoría",
+    "condition": "Estado"
   },
   "auth": {
     "loading": "Cargando…",
@@ -116,7 +142,15 @@
       "signIn": "Iniciar sesión",
       "signUp": "Registrarse",
       "createAccount": "Crear cuenta",
-      "signOut": "Cerrar sesión"
+      "signOut": "Cerrar sesión",
+      "open": "Menú de la cuenta",
+      "label": "Tu cuenta",
+      "activity": "Mi actividad",
+      "orders": "Pedidos",
+      "profile": "Perfil",
+      "billing": "Facturación",
+      "creator": "App Creator",
+      "becomeSeller": "Hazte vendedor"
     },
     "verify": {
       "verifying": "Verificando tu correo…",
@@ -144,7 +178,11 @@
     "languageHelp": "Se usa en esta tienda, en la App Creator y en los correos que te enviamos.",
     "billing": "Facturación",
     "openCreator": "Abrir la App Creator",
-    "becomeSeller": "Hazte vendedor"
+    "becomeSeller": "Hazte vendedor",
+    "whatsapp": "WhatsApp",
+    "whatsappPlaceholder": "71234567",
+    "whatsappHelp": "Solo lo ve quien acepte tu oferta o consulta, o a quien tú se la aceptes. Con 8 dígitos agregamos el +591.",
+    "whatsappInvalid": "Escribe un número de 8 a 15 dígitos, por ejemplo 71234567."
   },
   "account": {
     "title": "Métodos de inicio de sesión",
@@ -378,7 +416,8 @@
       "inStock": "Con stock",
       "sortWithCurrency": "{sort} ({currency})",
       "remove": "(quitar filtro)",
-      "clearAll": "Limpiar todo"
+      "clearAll": "Limpiar todo",
+      "countServices": "{count, plural, one {# servicio} other {# servicios}}"
     },
     "filters": {
       "button": "Filtros",
@@ -394,13 +433,19 @@
       "inStockOnly": "Solo con stock",
       "sortBy": "Ordenar por",
       "applyPrice": "Aplicar precio",
-      "apply": "Aplicar"
+      "apply": "Aplicar",
+      "modality": "Modalidad",
+      "anyModality": "Cualquier modalidad",
+      "city": "Ciudad",
+      "anyCity": "Todas las ciudades"
     },
     "search": {
       "label": "Buscar productos",
       "placeholder": "Buscar productos, marcas…",
       "clear": "Borrar búsqueda",
-      "searching": "Buscando…"
+      "searching": "Buscando…",
+      "servicesLabel": "Buscar servicios",
+      "servicesPlaceholder": "Plomería, clases, diseño…"
     },
     "seeMore": "Ver más",
     "favorite": {
@@ -433,7 +478,10 @@
       "uploaded": "Subido",
       "lastModified": "Última modificación",
       "notModified": "Sin modificaciones",
-      "sellerFallback": "Vendedor"
+      "sellerFallback": "Vendedor",
+      "service": "Servicio",
+      "city": "Ciudad",
+      "provider": "Proveedor"
     },
     "panel": {
       "product": "Producto",
@@ -446,7 +494,11 @@
       "modified": "Modificado",
       "uploaded": "Subido",
       "photos": "Fotos",
-      "none": "Ninguna"
+      "none": "Ninguna",
+      "service": "Servicio",
+      "modality": "Modalidad",
+      "city": "Ciudad",
+      "requestQuote": "Solicitar cotización"
     },
     "modal": {
       "close": "Cerrar",
@@ -470,17 +522,27 @@
       "previous": "Anterior",
       "next": "Siguiente",
       "page": "Página {page}"
+    },
+    "price": {
+      "hourly": "{price} / hora",
+      "from": "Desde {price}",
+      "quote": "A cotizar"
+    },
+    "modality": {
+      "onsite": "A domicilio",
+      "remote": "En línea",
+      "provider": "En el local"
+    },
+    "store": {
+      "label": "Tienda verificada {name}"
     }
   },
   "header": {
     "nav": "Navegación principal",
-    "catalog": "Catálogo",
-    "sellers": "Vendedores",
-    "orders": "Pedidos",
-    "profile": "Perfil",
-    "billing": "Facturación",
-    "creator": "App Creator",
-    "becomeSeller": "Hazte vendedor"
+    "products": "Productos",
+    "services": "Servicios",
+    "buy": "Comprar",
+    "stores": "Tiendas"
   },
   "theme": {
     "legend": "Tema",
@@ -700,7 +762,7 @@
     "markAll": "Marcar todo como leído",
     "loadError": "No se pudieron cargar las notificaciones.",
     "empty": "Aún no tienes notificaciones",
-    "emptyHint": "Aquí aparecen las novedades de tus pedidos.",
+    "emptyHint": "Aquí aparecen las novedades de tus pedidos, ofertas y consultas.",
     "unread": "(sin leer)",
     "when": {
       "now": "ahora",
@@ -786,6 +848,48 @@
     },
     "resetPassword": {
       "title": "Restablecer contraseña"
+    },
+    "services": {
+      "title": "Servicios",
+      "eyebrow": "Servicios",
+      "subtitle": "Profesionales y técnicos de confianza: pide una cotización sin compromiso",
+      "categoriesLabel": "Categorías de servicios",
+      "allCategories": "Todos",
+      "paginationLabel": "Paginación",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page}",
+      "noMatchesQuery": "Ningún servicio coincide con “{q}”",
+      "noMatchesFilters": "Ningún servicio coincide con estos filtros",
+      "noMatchesHint": "Prueba otra palabra, otra ciudad o cualquier modalidad.",
+      "clearFilters": "Limpiar filtros",
+      "empty": "Aún no hay servicios publicados",
+      "emptyHint": "¿Buscas a alguien? Publica lo que necesitas y deja que los proveedores te escriban.",
+      "emptyCta": "Publica lo que buscas"
+    },
+    "service": {
+      "title": "Servicio",
+      "byBrand": "{name} de {brand}",
+      "backToServices": "Volver a servicios"
+    },
+    "buy": {
+      "title": "Comprar"
+    },
+    "buyNew": {
+      "title": "Publica lo que buscas"
+    },
+    "buyRequest": {
+      "title": "Búsqueda",
+      "description": "Alguien busca esto en Servbo. ¿Lo tienes? Envía tu oferta."
+    },
+    "stores": {
+      "title": "Tiendas"
+    },
+    "store": {
+      "title": "Tienda"
+    },
+    "activity": {
+      "title": "Mi actividad"
     }
   },
   "status": {
@@ -813,11 +917,297 @@
       "title": "Producto no disponible",
       "description": "Este producto fue eliminado o el enlace es incorrecto.",
       "back": "Volver al marketplace"
+    },
+    "buyUnavailable": {
+      "title": "No podemos cargar las búsquedas",
+      "description": "Las búsquedas no están disponibles en este momento. Inténtalo de nuevo en unos segundos."
+    },
+    "storesUnavailable": {
+      "title": "No podemos cargar las tiendas",
+      "description": "El directorio de tiendas no está disponible en este momento. Inténtalo de nuevo en unos segundos."
+    },
+    "serviceNotFound": {
+      "title": "Servicio no disponible",
+      "description": "Este servicio fue eliminado o el enlace es incorrecto.",
+      "back": "Ver servicios"
+    },
+    "storeNotFound": {
+      "title": "Tienda no disponible",
+      "description": "Esta tienda no existe o no está activa.",
+      "back": "Ver tiendas"
     }
   },
   "seo": {
     "homeDescription": "Explora y compra productos de vendedores independientes en Bolivia, todo en un solo lugar.",
     "sellersDescription": "Conoce a los vendedores independientes de Servbo y sus productos.",
-    "pricingDescription": "Vender en Servbo es gratis: recibe créditos gratis cada ciclo para publicar y compra paquetes de créditos que no vencen."
+    "pricingDescription": "Vender en Servbo es gratis: recibe créditos gratis cada ciclo para publicar y compra paquetes de créditos que no vencen.",
+    "servicesDescription": "Encuentra servicios en Bolivia: plomería, clases, diseño, eventos y más. Pide cotizaciones gratis.",
+    "buyDescription": "Publica lo que quieres comprar y recibe ofertas de vendedores y proveedores en Bolivia.",
+    "storesDescription": "Tiendas verificadas de Servbo con sus productos y servicios."
+  },
+  "contact": {
+    "whatsapp": "Escribir por WhatsApp",
+    "whatsappLabel": "Tu WhatsApp",
+    "whatsappPlaceholder": "71234567",
+    "whatsappHint": "Se guarda en tu perfil. Solo lo verá la otra persona si se acepta.",
+    "whatsappInvalid": "Escribe un número de 8 a 15 dígitos, por ejemplo 71234567.",
+    "revealed": "Contacto de {name}"
+  },
+  "inquiry": {
+    "title": "Solicitar cotización",
+    "hint": "Cuéntale al proveedor qué necesitas. Si acepta, verás su WhatsApp.",
+    "signInHint": "Inicia sesión para pedir una cotización. Es gratis.",
+    "signIn": "Iniciar sesión para cotizar",
+    "own": "Este es tu servicio. Las consultas te llegan a la App Creator.",
+    "openInbox": "Ver consultas recibidas",
+    "sent": "¡Consulta enviada!",
+    "sentHint": "Te avisaremos cuando el proveedor responda. Si la acepta, verás su WhatsApp en Mi actividad.",
+    "seeActivity": "Ver en Mi actividad",
+    "message": "¿Qué necesitas?",
+    "messagePlaceholder": "Ej.: Necesito arreglar una fuga en la cocina, zona Sopocachi.",
+    "preferredDate": "Fecha preferida",
+    "optional": "(opcional)",
+    "submit": "Enviar consulta",
+    "status": {
+      "pending": "Pendiente",
+      "accepted": "Aceptada",
+      "declined": "Rechazada",
+      "cancelled": "Cancelada"
+    }
+  },
+  "buying": {
+    "status": {
+      "open": "Abierta",
+      "fulfilled": "Concretada",
+      "closed": "Cerrada",
+      "expired": "Vencida"
+    },
+    "offerStatus": {
+      "pending": "Pendiente",
+      "accepted": "Aceptada",
+      "declined": "Rechazada",
+      "withdrawn": "Retirada"
+    },
+    "timeLeft": {
+      "until": "Hasta el {date}",
+      "expired": "Vencida",
+      "days": "{count, plural, one {Queda # día} other {Quedan # días}}",
+      "hours": "{count, plural, one {Queda # hora} other {Quedan # horas}}",
+      "soon": "Vence pronto"
+    },
+    "budgetUpTo": "Hasta {price}",
+    "noBudget": "Sin presupuesto",
+    "kind": {
+      "product": "Producto",
+      "service": "Servicio"
+    },
+    "quantity": "{count, plural, one {# unidad} other {# unidades}}",
+    "condition": {
+      "new": "Nuevo",
+      "used": "Usado",
+      "any": "Nuevo o usado"
+    },
+    "offerCount": "{count, plural, =0 {Sin ofertas aún} one {# oferta} other {# ofertas}}",
+    "filters": {
+      "search": "Buscar en lo que la gente busca",
+      "searchPlaceholder": "Buscar: celular, plomero, bicicleta…",
+      "kind": "Tipo",
+      "anyKind": "Productos y servicios",
+      "category": "Categoría",
+      "anyCategory": "Todas las categorías",
+      "categoryHint": "Elige un tipo para filtrar por categoría",
+      "city": "Ciudad",
+      "anyCity": "Todas las ciudades",
+      "ordering": "Ordenar por",
+      "orderings": {
+        "newest": "Más recientes",
+        "budget": "Presupuesto: de menor a mayor",
+        "-budget": "Presupuesto: de mayor a menor"
+      }
+    },
+    "list": {
+      "eyebrow": "Compro · Busco",
+      "title": "Lo que la gente quiere comprar",
+      "subtitle": "¿Tienes lo que buscan? Envía tu oferta. ¿Buscas algo? Publícalo gratis y recibe ofertas.",
+      "cta": "Publica lo que buscas",
+      "count": "{count, plural, one {# búsqueda abierta} other {# búsquedas abiertas}}",
+      "clearFilters": "Limpiar filtros",
+      "noMatches": "Ninguna búsqueda coincide con estos filtros",
+      "empty": "Aún no hay búsquedas abiertas",
+      "emptyHint": "Sé el primero: cuenta qué necesitas y deja que los vendedores te encuentren.",
+      "pagination": "Paginación",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page}"
+    },
+    "new": {
+      "back": "Volver a Comprar",
+      "title": "Publica lo que buscas",
+      "subtitle": "Gratis. Los vendedores y proveedores te envían ofertas y tú eliges la mejor."
+    },
+    "activate": {
+      "title": "Activa tu perfil de comprador",
+      "body": "Es gratis y lo haces una sola vez.",
+      "benefits": {
+        "post": "Publica hasta 20 búsquedas a la vez; cada una dura 30 días y puedes renovarla.",
+        "offers": "Recibe ofertas con precio y compáralas en un solo lugar.",
+        "whatsapp": "Al aceptar una oferta, ves el WhatsApp del vendedor para coordinar."
+      },
+      "button": "Activar perfil de comprador (gratis)"
+    },
+    "form": {
+      "seeMine": "Ver mis búsquedas",
+      "kind": "¿Qué buscas?",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Ej.: iPhone 13 de 128 GB",
+      "titlePlaceholderService": "Ej.: Electricista para instalar 4 focos",
+      "description": "Detalles",
+      "descriptionPlaceholder": "Marca, modelo, color, cuándo lo necesitas…",
+      "category": "Categoría",
+      "optional": "(opcional)",
+      "noCategory": "Sin categoría",
+      "quantity": "Cantidad",
+      "budget": "Presupuesto máximo",
+      "budgetPlaceholder": "Ej.: 500",
+      "currency": "Moneda",
+      "budgetHint": "Déjalo vacío si prefieres recibir propuestas.",
+      "condition": "Estado",
+      "city": "Ciudad",
+      "cityPlaceholder": "Ej.: La Paz",
+      "whatsappHint": "Opcional ahora: lo necesitarás para aceptar una oferta. Se guarda en tu perfil.",
+      "submit": "Publicar búsqueda",
+      "footnote": "Tu búsqueda estará visible 30 días. Puedes cerrarla o renovarla cuando quieras."
+    },
+    "detail": {
+      "back": "Volver a Comprar",
+      "notFoundTitle": "Búsqueda no disponible",
+      "notFoundBody": "Esta búsqueda ya se cerró, venció o el enlace es incorrecto.",
+      "seeAll": "Ver búsquedas abiertas",
+      "quantity": "Cantidad",
+      "condition": "Estado",
+      "city": "Ciudad",
+      "category": "Categoría",
+      "postedBy": "Publicado por {name} el {date}"
+    },
+    "owner": {
+      "title": "Tu búsqueda",
+      "openHint": "Compara las ofertas y acepta la que más te convenga. Al aceptar, se cierra la búsqueda.",
+      "expiredHint": "Venció y ya no aparece en Comprar. Renuévala para recibir más ofertas.",
+      "fulfilledHint": "Aceptaste una oferta. Coordina por WhatsApp con el vendedor.",
+      "closedHint": "Cerraste esta búsqueda.",
+      "renew": "Renovar 30 días",
+      "close": "Cerrar búsqueda",
+      "closeConfirm": "¿Cerrar la búsqueda? Ya no recibirás ofertas.",
+      "closeYes": "Sí, cerrar",
+      "cancel": "Cancelar",
+      "saved": "Listo, guardamos el cambio.",
+      "offers": "{count, plural, =0 {Ofertas} one {# oferta recibida} other {# ofertas recibidas}}",
+      "noOffers": "Aún no recibiste ofertas",
+      "noOffersHint": "Te avisaremos por correo y en la campana en cuanto llegue una."
+    },
+    "offer": {
+      "by": "{name} · {date}",
+      "listing": "Publicación adjunta",
+      "accept": "Aceptar",
+      "confirmAccept": "Confirmar y aceptar",
+      "decline": "Rechazar",
+      "acceptHint": "Al aceptar se rechazan las demás ofertas y ambos ven el WhatsApp del otro.",
+      "acceptWhatsappHint": "El vendedor lo verá para coordinar contigo. Se guarda en tu perfil."
+    },
+    "offerForm": {
+      "title": "¿Lo tienes? Envía tu oferta",
+      "hint": "Si el comprador la acepta, verán el WhatsApp del otro para coordinar.",
+      "signInHint": "Inicia sesión para enviar una oferta. Es gratis.",
+      "signIn": "Iniciar sesión para ofertar",
+      "closed": "Esta búsqueda ya no recibe ofertas.",
+      "seeOthers": "Ver otras búsquedas",
+      "yourOffer": "Tu oferta",
+      "pendingHint": "El comprador aún no responde. Te avisaremos.",
+      "withdraw": "Retirar oferta",
+      "price": "Tu precio ({currency})",
+      "message": "Mensaje",
+      "messagePlaceholder": "Estado, garantía, cuándo puedes entregar…",
+      "listing": "Adjuntar una publicación",
+      "optional": "(opcional)",
+      "loadingListings": "Cargando tus publicaciones…",
+      "noListing": "Sin publicación",
+      "submit": "Enviar oferta"
+    }
+  },
+  "stores": {
+    "verified": "Tienda verificada",
+    "counts": "{products, plural, one {# producto} other {# productos}} · {services, plural, one {# servicio} other {# servicios}}",
+    "eyebrow": "Tiendas oficiales",
+    "title": "Tiendas",
+    "subtitle": "Negocios verificados por Servbo, con su catálogo de productos y servicios",
+    "search": "Buscar tiendas",
+    "searchPlaceholder": "Buscar tiendas…",
+    "city": "Ciudad",
+    "anyCity": "Todas las ciudades",
+    "apply": "Buscar",
+    "count": "{count, plural, one {# tienda} other {# tiendas}}",
+    "clearFilters": "Limpiar filtros",
+    "noMatches": "Ninguna tienda coincide con tu búsqueda",
+    "empty": "Aún no hay tiendas",
+    "emptyHint": "Mientras tanto, explora los productos de vendedores independientes.",
+    "browseProducts": "Ver productos",
+    "pagination": "Paginación",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {page}",
+    "sellersTitle": "Vendedores independientes",
+    "sellersHint": "Conoce a quienes venden en Servbo sin una tienda.",
+    "detail": {
+      "back": "Todas las tiendas",
+      "verified": "Verificada",
+      "whatsapp": "Escribir a la tienda",
+      "tabs": "Catálogo de la tienda",
+      "products": "Productos",
+      "services": "Servicios",
+      "noProducts": "Esta tienda aún no tiene productos publicados.",
+      "noServices": "Esta tienda aún no tiene servicios publicados.",
+      "loadError": "No pudimos cargar el catálogo de la tienda. Inténtalo de nuevo en unos segundos.",
+      "pagination": "Paginación",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page}"
+    }
+  },
+  "activity": {
+    "title": "Mi actividad",
+    "subtitle": "Tus búsquedas, las ofertas que enviaste y tus consultas de servicios",
+    "newRequest": "Publicar búsqueda",
+    "tabs": "Secciones de mi actividad",
+    "tab": {
+      "requests": "Mis búsquedas",
+      "offers": "Ofertas enviadas",
+      "inquiries": "Consultas enviadas"
+    },
+    "loadError": "No pudimos cargar esta lista.",
+    "tryAgain": "Inténtalo de nuevo",
+    "pagination": "Paginación",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {page}",
+    "requests": {
+      "empty": "Aún no publicaste búsquedas",
+      "emptyHint": "Cuenta qué quieres comprar y recibe ofertas sin buscar tienda por tienda.",
+      "emptyCta": "Publica lo que buscas"
+    },
+    "offers": {
+      "empty": "Aún no enviaste ofertas",
+      "emptyHint": "Mira lo que la gente quiere comprar y ofrece lo que tienes.",
+      "emptyCta": "Ver búsquedas",
+      "summary": "Ofreciste {price} · {date}",
+      "withdraw": "Retirar oferta"
+    },
+    "inquiries": {
+      "empty": "Aún no enviaste consultas",
+      "emptyHint": "Encuentra un servicio y pide una cotización sin compromiso.",
+      "emptyCta": "Ver servicios",
+      "summary": "{provider} · {price} · {date}",
+      "preferredDate": "Fecha preferida: {date}",
+      "cancel": "Cancelar consulta"
+    }
   }
 }

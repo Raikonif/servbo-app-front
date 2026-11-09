@@ -1,14 +1,32 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, UserRound } from "lucide-react";
+import {
+  Activity,
+  ChevronDown,
+  CreditCard,
+  LayoutDashboard,
+  LogOut,
+  type LucideIcon,
+  Package,
+  Store,
+  UserRound,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { displayName, useSession, useSetSession } from "@/hooks/use-session";
 import { Link, usePathname } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth/client";
 import { AuthError } from "@/lib/auth/errors";
 import { loginHref, safeNext } from "@/lib/auth/redirect";
+import { CREATOR_URL } from "@/lib/billing";
+
+type MenuLink = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  external?: boolean;
+};
 
 export function UserMenu() {
   const t = useTranslations("auth.userMenu");
@@ -18,6 +36,36 @@ export function UserMenu() {
   const pathname = usePathname();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+
+  // Close on navigation.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on path change only
+  useEffect(() => setOpen(false), [pathname]);
+
+  // Escape closes and gives focus back to the button; a click or focus
+  // outside closes (same as the notification bell).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    const onOutside = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
+    };
+  }, [open]);
 
   if (isPending) {
     return (
@@ -65,35 +113,108 @@ export function UserMenu() {
     setIsSigningOut(false);
   };
 
+  const user = session.user;
+  // Account links live here so the header nav stays four sections wide
+  // (openspec marketplace-sections D7).
+  const links: MenuLink[] = [
+    { href: "/activity", label: t("activity"), icon: Activity },
+    { href: "/orders", label: t("orders"), icon: Package },
+    { href: "/profile", label: t("profile"), icon: UserRound },
+    { href: "/billing", label: t("billing"), icon: CreditCard },
+    user.is_seller
+      ? {
+          href: CREATOR_URL,
+          label: t("creator"),
+          icon: LayoutDashboard,
+          external: true,
+        }
+      : { href: "/become-a-vendor", label: t("becomeSeller"), icon: Store },
+  ];
+  const item =
+    "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-fg transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none";
+
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        className="inline-flex items-center gap-2 rounded-full py-1 pr-1 pl-1 text-sm font-medium text-fg transition hover:bg-surface-2 md:pr-3"
-        href="/profile"
-      >
-        <span className="flex size-7 items-center justify-center rounded-full bg-fg text-bg">
-          <UserRound size={16} />
-        </span>
-        {/* The name waits for lg and narrows at xl, where the header is one
-            row with the signed-in nav. */}
-        <span className="hidden max-w-40 truncate lg:inline xl:max-w-32">
-          {displayName(session.user)}
-        </span>
-      </Link>
+    <div className="relative" ref={root}>
       <button
-        className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1.5 text-sm font-medium text-muted transition hover:border-line-strong hover:text-fg disabled:opacity-60"
-        disabled={isSigningOut}
-        onClick={() => void handleSignOut()}
-        title={t("signOut")}
+        aria-controls={open ? panelId : undefined}
+        aria-expanded={open}
+        aria-label={t("open")}
+        className="inline-flex items-center gap-1.5 rounded-full p-1 text-sm font-medium text-fg transition hover:bg-surface-2 aria-expanded:bg-surface-2 lg:pr-2.5"
+        onClick={() => setOpen((value) => !value)}
+        ref={button}
         type="button"
       >
-        <LogOut aria-hidden size={15} />
-        <span className="sr-only sm:max-xl:not-sr-only">{t("signOut")}</span>
+        <span className="flex size-8 items-center justify-center rounded-full bg-fg text-bg">
+          <UserRound aria-hidden size={16} />
+        </span>
+        <span className="hidden max-w-32 truncate lg:inline">
+          {displayName(user)}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className="hidden text-muted lg:block"
+          size={15}
+        />
       </button>
-      {error ? (
-        <p className="max-w-56 text-xs text-danger" role="alert">
-          {error}
-        </p>
+
+      {open ? (
+        // Phones: full width under the header; larger screens: anchored.
+        <div
+          className="fixed inset-x-4 top-16 z-40 overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lg)] sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-72"
+          id={panelId}
+        >
+          <div className="border-b border-line px-3 pt-2 pb-3">
+            <p className="truncate text-sm font-semibold">
+              {displayName(user)}
+            </p>
+            <p className="truncate text-xs text-muted">{user.email}</p>
+          </div>
+          <nav aria-label={t("label")} className="py-1">
+            <ul>
+              {links.map((link) => {
+                const Icon = link.icon;
+                const current =
+                  !link.external && pathname.startsWith(link.href);
+                return (
+                  <li key={link.href}>
+                    {link.external ? (
+                      <a className={item} href={link.href}>
+                        <Icon aria-hidden className="text-muted" size={17} />
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        aria-current={current ? "page" : undefined}
+                        className={`${item} ${current ? "bg-surface-2" : ""}`}
+                        href={link.href}
+                        onClick={() => setOpen(false)}
+                      >
+                        <Icon aria-hidden className="text-muted" size={17} />
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="border-t border-line pt-1">
+            <button
+              className={`${item} text-muted disabled:opacity-60`}
+              disabled={isSigningOut}
+              onClick={() => void handleSignOut()}
+              type="button"
+            >
+              <LogOut aria-hidden size={17} />
+              {t("signOut")}
+            </button>
+            {error ? (
+              <p className="px-3 pb-2 text-xs text-danger" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </div>
   );

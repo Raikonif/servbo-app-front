@@ -1,15 +1,17 @@
-import { ArrowUpRight, ImageIcon, Package } from "lucide-react";
+import { ArrowUpRight, ImageIcon, MapPin, Package } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { RatingSummary } from "@/features/reviews/stars";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
-import { type Product, productHref, wasModified } from "@/lib/catalog";
+import { listingHref, type Product, wasModified } from "@/lib/catalog";
 import { ratingNumber } from "@/lib/reviews";
 import { ClampedText } from "./clamped-text";
 import { FavoriteButton } from "./favorite-button";
+import { useListingPrice } from "./listing-price";
 import { Morph } from "./product-transition";
+import { StoreBadge } from "./store-badge";
 
 // Cards in the first row load their image eagerly; the rest lazily.
 const EAGER_CARDS = 3;
@@ -52,7 +54,7 @@ export function ProductGrid({
         <li key={product.id}>
           <ProductCard
             eager={index < EAGER_CARDS}
-            href={selectHref ? selectHref(product.id) : productHref(product.id)}
+            href={selectHref ? selectHref(product.id) : listingHref(product)}
             product={product}
             selected={product.id === selectedId}
           />
@@ -74,9 +76,16 @@ function ProductCard({
   eager: boolean;
 }) {
   const t = useTranslations("catalog.grid");
+  const modalities = useTranslations("catalog.modality");
   const format = useFormat();
+  const priceLabel = useListingPrice();
   const modified = wasModified(product);
   const stamp = modified ? product.updated_at : product.created_at;
+  const isService = product.kind === "service";
+  const where = [
+    isService && product.modality ? modalities(product.modality) : null,
+    product.city || null,
+  ].filter(Boolean);
 
   return (
     <Morph id={product.id} owner="card" part="surface">
@@ -133,10 +142,17 @@ function ProductCard({
                 {product.name}
               </Link>
             </h3>
-            <p className="shrink-0 text-[17px] font-semibold tracking-tight tabular-nums">
-              {format.price(product.price, product.currency)}
+            <p className="max-w-[45%] shrink-0 text-right text-[17px] font-semibold tracking-tight tabular-nums">
+              {priceLabel(product)}
             </p>
           </div>
+
+          {where.length ? (
+            <p className="-mt-1 inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted">
+              <MapPin aria-hidden className="shrink-0" size={13} />
+              <span className="truncate">{where.join(" · ")}</span>
+            </p>
+          ) : null}
 
           {/* From the cached payload: in the HTML, so no jump on load. */}
           {product.rating_count > 0 ? (
@@ -165,7 +181,7 @@ function ProductCard({
           {product.description ? (
             <ClampedText
               className="text-sm leading-6 text-muted"
-              href={productHref(product.id)}
+              href={listingHref(product)}
               lines={3}
               productId={product.id}
               text={product.description}
@@ -173,9 +189,13 @@ function ProductCard({
           ) : null}
 
           <div className="mt-auto flex items-center justify-between gap-3 pt-2 text-xs text-muted">
-            <span className="truncate">
-              {product.seller_name || t("sellerFallback")}
-            </span>
+            {product.store ? (
+              <StoreBadge store={product.store} />
+            ) : (
+              <span className="truncate">
+                {product.seller_name || t("sellerFallback")}
+              </span>
+            )}
             <time className="shrink-0 tabular-nums" dateTime={stamp}>
               {t(modified ? "modified" : "uploaded", {
                 date: format.date(stamp),
@@ -192,10 +212,12 @@ function ProductCard({
 // link). `data-see-more` lets the modal return focus here on close.
 export function SeeMoreLink({
   productId,
+  kind = "product",
   className = "",
   children,
 }: {
   productId: string;
+  kind?: Product["kind"];
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -204,7 +226,7 @@ export function SeeMoreLink({
     <Link
       className={`relative z-10 inline-flex items-center justify-center gap-1.5 ${className}`}
       data-see-more={productId}
-      href={productHref(productId)}
+      href={listingHref({ id: productId, kind })}
       scroll={false}
     >
       {children ?? t("seeMore")}

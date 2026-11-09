@@ -12,6 +12,8 @@ import {
 import { useNow } from "@/hooks/use-now";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
+import { buyKeys } from "@/lib/buying";
+import { inquiryKeys } from "@/lib/inquiries";
 import { type NotificationItem, notificationPath } from "@/lib/notifications";
 import { orderKeys } from "@/lib/orders";
 
@@ -59,8 +61,10 @@ export function NotificationBell() {
   const openItem = (item: NotificationItem) => {
     setOpen(false);
     if (!item.read_at) markOne.mutate(item.id);
-    // The order changed since it was cached: show it fresh.
+    // What it points at changed since it was cached: show it fresh.
     void queryClient.invalidateQueries({ queryKey: orderKeys.all });
+    void queryClient.invalidateQueries({ queryKey: buyKeys.all });
+    void queryClient.invalidateQueries({ queryKey: inquiryKeys.all });
   };
 
   return (

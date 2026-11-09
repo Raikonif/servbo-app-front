@@ -1,6 +1,11 @@
 // Catalogue search, filters, sort and page live in the address (openspec
 // catalog-search-and-filters D6). One parser and one serializer so every
 // link — chips, pagination, the side panel — keeps the rest of the query.
+// Products live at "/", services at "/services" (marketplace-sections D7).
+
+import type { ListingKind, Modality } from "./catalog";
+
+export const MODALITIES: Modality[] = ["onsite", "remote", "provider"];
 
 export const CURRENCIES = ["BOB", "USD", "EUR"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -17,6 +22,7 @@ export type Sort = keyof typeof SORTS;
 export const DEFAULT_SORT: Sort = "newest";
 
 export type CatalogQuery = {
+  kind: ListingKind;
   q?: string;
   categories: number[]; // sorted, unique
   min?: string; // decimal string, e.g. "50" or "12.5"
@@ -24,15 +30,19 @@ export type CatalogQuery = {
   // Only set when it matters: with a price bound or a price sort, since
   // prices compare within one currency (design D3).
   currency?: Currency;
-  inStock: boolean;
+  inStock: boolean; // products only
+  modality?: Modality; // services only
+  city?: string;
   sort: Sort;
   page: number;
-  product?: string; // selected card (side panel)
+  product?: string; // selected card (side panel), either kind
+  seller?: string; // API only (store pages); never in the address
 };
 
 type RawParams = Record<string, string | string[] | undefined>;
 
 const MAX_QUERY_LENGTH = 100;
+const MAX_CITY_LENGTH = 60;
 const PRICE = /^\d{1,8}(\.\d{1,2})?$/;
 
 const first = (value: string | string[] | undefined) =>
@@ -49,8 +59,14 @@ const price = (value?: string) =>
 export const isPriceSort = (sort: Sort) =>
   sort === "price_asc" || sort === "price_desc";
 
+export const catalogBase = (kind: ListingKind) =>
+  kind === "service" ? "/services" : "/";
+
 // Anything malformed is dropped: a bad link still shows the catalogue.
-export function parseCatalogQuery(params: RawParams): CatalogQuery {
+export function parseCatalogQuery(
+  params: RawParams,
+  kind: ListingKind = "product",
+): CatalogQuery {
   const q = first(params.q)?.trim().slice(0, MAX_QUERY_LENGTH) || undefined;
 
   // `category` may repeat (?category=1&category=2) or be comma-separated.
@@ -78,14 +94,24 @@ export function parseCatalogQuery(params: RawParams): CatalogQuery {
       : undefined;
 
   const product = first(params.product);
+  const rawModality = first(params.modality);
+  const modality =
+    kind === "service"
+      ? MODALITIES.find((value) => value === rawModality)
+      : undefined;
+  const city =
+    first(params.city)?.trim().slice(0, MAX_CITY_LENGTH) || undefined;
 
   return {
+    kind,
     q,
     categories,
     min,
     max,
     currency,
-    inStock: first(params.in_stock) === "true",
+    inStock: kind === "product" && first(params.in_stock) === "true",
+    modality,
+    city,
     sort,
     page: positiveInt(first(params.page)) ?? 1,
     product: product && /^[0-9a-f-]{36}$/i.test(product) ? product : undefined,
@@ -107,10 +133,13 @@ export function catalogHref(query: CatalogQuery, change: QueryChange = {}) {
     params.set("currency", next.currency);
   }
   if (next.inStock) params.set("in_stock", "true");
+  if (next.modality) params.set("modality", next.modality);
+  if (next.city) params.set("city", next.city);
   if (next.sort !== DEFAULT_SORT) params.set("sort", next.sort);
   if (next.page > 1) params.set("page", String(next.page));
   if (next.product) params.set("product", next.product);
-  return params.size ? `/?${params}` : "/";
+  const base = catalogBase(next.kind);
+  return params.size ? `${base}?${params}` : base;
 }
 
 // A change to what is shown: back to page 1, no selection.
@@ -119,6 +148,9 @@ export const refineHref = (query: CatalogQuery, change: QueryChange) =>
 
 export function toApiParams(query: CatalogQuery) {
   const params = new URLSearchParams();
+  // The API lists products unless asked for services.
+  if (query.kind === "service") params.set("kind", "service");
+  if (query.seller) params.set("seller", query.seller);
   if (query.q) params.set("search", query.q);
   if (query.categories.length) {
     params.set("categories", query.categories.join(","));
@@ -127,6 +159,8 @@ export function toApiParams(query: CatalogQuery) {
   if (query.min) params.set("min_price", query.min);
   if (query.max) params.set("max_price", query.max);
   if (query.inStock) params.set("in_stock", "true");
+  if (query.modality) params.set("modality", query.modality);
+  if (query.city) params.set("city", query.city);
   if (query.sort !== DEFAULT_SORT) {
     params.set("ordering", SORTS[query.sort].ordering);
   }
@@ -141,6 +175,8 @@ export const isFiltered = (query: CatalogQuery) =>
       query.min ||
       query.max ||
       query.inStock ||
+      query.modality ||
+      query.city ||
       query.sort !== DEFAULT_SORT,
   );
 
@@ -148,4 +184,6 @@ export const isFiltered = (query: CatalogQuery) =>
 export const sheetFilterCount = (query: CatalogQuery) =>
   (query.min || query.max ? 1 : 0) +
   (query.inStock ? 1 : 0) +
+  (query.modality ? 1 : 0) +
+  (query.city ? 1 : 0) +
   (query.sort !== DEFAULT_SORT ? 1 : 0);

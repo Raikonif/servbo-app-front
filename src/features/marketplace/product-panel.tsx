@@ -1,4 +1,4 @@
-import { ImageIcon, Images, X } from "lucide-react";
+import { ImageIcon, Images, MessageSquareQuote, X } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { AddToCart } from "@/features/cart/add-to-cart";
@@ -9,9 +9,11 @@ import { Link } from "@/i18n/navigation";
 import { type Product, wasModified } from "@/lib/catalog";
 import { ratingNumber } from "@/lib/reviews";
 import { FavoriteButton } from "./favorite-button";
+import { useListingPrice } from "./listing-price";
 import { PanelKeys } from "./panel-keys";
 import { SeeMoreLink } from "./product-grid";
 import { Morph } from "./product-transition";
+import { StoreBadge } from "./store-badge";
 
 const panelTitleId = (id: string) => `panel-title-${id}`;
 
@@ -27,9 +29,13 @@ export function ProductPanel({
   closeHref: string;
 }) {
   const t = useTranslations("catalog.panel");
+  const modalities = useTranslations("catalog.modality");
   const format = useFormat();
+  const priceLabel = useListingPrice();
   const modified = wasModified(product);
   const photos = product.images.length;
+  // Services: no cart, no stock, no reviews (a quote request instead).
+  const isService = product.kind === "service";
 
   return (
     <>
@@ -46,7 +52,7 @@ export function ProductPanel({
           />
           <div className="flex items-center justify-between gap-3 px-5 pt-3 pb-2 lg:pt-4">
             <span className="text-xs font-semibold tracking-wide text-muted uppercase">
-              {t("product")}
+              {isService ? t("service") : t("product")}
             </span>
             <Link
               aria-label={t("close")}
@@ -88,9 +94,11 @@ export function ProductPanel({
 
             <div className="mt-5 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-muted">
-                  {product.brand}
-                </p>
+                {product.brand ? (
+                  <p className="text-xs font-medium text-muted">
+                    {product.brand}
+                  </p>
+                ) : null}
                 <h2
                   className="mt-1 text-xl font-semibold leading-tight tracking-tight"
                   id={panelTitleId(product.id)}
@@ -106,13 +114,18 @@ export function ProductPanel({
             </div>
 
             <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">
-              {format.price(product.price, product.currency)}
+              {priceLabel(product)}
             </p>
-            <RatingSummary
-              avg={ratingNumber(product.rating_avg)}
-              className="mt-1 text-sm"
-              count={product.rating_count}
-            />
+            {isService ? null : (
+              <RatingSummary
+                avg={ratingNumber(product.rating_avg)}
+                className="mt-1 text-sm"
+                count={product.rating_count}
+              />
+            )}
+            {product.store ? (
+              <StoreBadge className="mt-3" store={product.store} />
+            ) : null}
 
             {product.categories?.length ? (
               <ul className="mt-4 flex flex-wrap gap-1.5">
@@ -138,14 +151,21 @@ export function ProductPanel({
                 label={t("seller")}
                 value={product.seller_name || "—"}
               />
-              <PanelFact
-                label={t("stock")}
-                value={
-                  product.stock > 0
-                    ? t("available", { count: product.stock })
-                    : t("soldOut")
-                }
-              />
+              {isService ? (
+                <PanelFact
+                  label={t("modality")}
+                  value={product.modality ? modalities(product.modality) : "—"}
+                />
+              ) : (
+                <PanelFact
+                  label={t("stock")}
+                  value={
+                    product.stock > 0
+                      ? t("available", { count: product.stock })
+                      : t("soldOut")
+                  }
+                />
+              )}
               <PanelFact
                 label={modified ? t("modified") : t("uploaded")}
                 value={
@@ -160,33 +180,53 @@ export function ProductPanel({
                   </time>
                 }
               />
-              <PanelFact
-                label={t("photos")}
-                value={photos ? format.number(photos) : t("none")}
-              />
+              {isService ? (
+                <PanelFact label={t("city")} value={product.city || "—"} />
+              ) : (
+                <PanelFact
+                  label={t("photos")}
+                  value={photos ? format.number(photos) : t("none")}
+                />
+              )}
             </dl>
 
-            <div className="mt-6 border-t border-line pt-5">
-              <ReviewsSection
-                compact
-                id={product.id}
-                kind="product"
-                ratingAvg={product.rating_avg}
-                ratingCount={product.rating_count}
-              />
-            </div>
+            {isService ? null : (
+              <div className="mt-6 border-t border-line pt-5">
+                <ReviewsSection
+                  compact
+                  id={product.id}
+                  kind="product"
+                  ratingAvg={product.rating_avg}
+                  ratingCount={product.rating_count}
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-2 border-t border-line p-4">
-            <AddToCart
-              productId={product.id}
-              sellerId={product.seller}
-              stock={product.stock}
-            />
-            <SeeMoreLink
-              className="h-11 w-full rounded-full border border-line text-sm font-semibold text-fg transition hover:border-line-strong hover:bg-surface-2"
-              productId={product.id}
-            />
+            {isService ? (
+              // The quote form lives on the detail.
+              <SeeMoreLink
+                className="h-11 w-full rounded-full bg-accent text-sm font-semibold text-accent-fg transition hover:bg-accent-hover"
+                kind="service"
+                productId={product.id}
+              >
+                <MessageSquareQuote aria-hidden size={16} />
+                {t("requestQuote")}
+              </SeeMoreLink>
+            ) : (
+              <>
+                <AddToCart
+                  productId={product.id}
+                  sellerId={product.seller}
+                  stock={product.stock}
+                />
+                <SeeMoreLink
+                  className="h-11 w-full rounded-full border border-line text-sm font-semibold text-fg transition hover:border-line-strong hover:bg-surface-2"
+                  productId={product.id}
+                />
+              </>
+            )}
           </div>
         </aside>
       </Morph>

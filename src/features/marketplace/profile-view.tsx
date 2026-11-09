@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import type { SessionUser } from "@/lib/auth/client";
 import { AuthError } from "@/lib/auth/errors";
 import { CREATOR_URL } from "@/lib/billing";
+import { isWhatsapp } from "@/lib/contact";
 import { SignInMethods } from "./sign-in-methods";
 
 const roleKeys = (user: SessionUser) =>
@@ -36,8 +37,10 @@ function Profile({ user }: { user: SessionUser }) {
     username: user.username ?? "",
     first_name: user.first_name ?? "",
     last_name: user.last_name ?? "",
+    whatsapp: user.whatsapp ?? "",
   });
   const [saved, setSaved] = useState(false);
+  const [invalidWhatsapp, setInvalidWhatsapp] = useState(false);
   const mutation = useUpdateProfile(user.id);
 
   const update = (field: keyof typeof form) => (value: string) => {
@@ -48,11 +51,19 @@ function Profile({ user }: { user: SessionUser }) {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     setSaved(false);
+    const whatsapp = form.whatsapp.trim();
+    // Blank clears it; the API normalizes the rest (591 for 8 digits).
+    if (whatsapp && !isWhatsapp(whatsapp)) {
+      setInvalidWhatsapp(true);
+      return;
+    }
+    setInvalidWhatsapp(false);
     mutation.mutate(
       {
         username: form.username.trim(),
         first_name: form.first_name.trim(),
         last_name: form.last_name.trim(),
+        whatsapp,
       },
       { onSuccess: () => setSaved(true) },
     );
@@ -124,6 +135,31 @@ function Profile({ user }: { user: SessionUser }) {
               onChange={(e) => update("last_name")(e.target.value)}
               value={form.last_name}
             />
+          </div>
+          <div className="space-y-1.5">
+            <Field
+              aria-describedby="whatsapp-help"
+              aria-invalid={invalidWhatsapp || undefined}
+              autoComplete="tel"
+              id="whatsapp"
+              inputMode="tel"
+              label={t("whatsapp")}
+              maxLength={20}
+              onChange={(e) => {
+                setInvalidWhatsapp(false);
+                update("whatsapp")(e.target.value);
+              }}
+              placeholder={t("whatsappPlaceholder")}
+              type="tel"
+              value={form.whatsapp}
+            />
+            <p
+              className={`text-xs ${invalidWhatsapp ? "text-danger" : "text-muted"}`}
+              id="whatsapp-help"
+              role={invalidWhatsapp ? "alert" : undefined}
+            >
+              {invalidWhatsapp ? t("whatsappInvalid") : t("whatsappHelp")}
+            </p>
           </div>
           <div className="sm:w-48">
             <button

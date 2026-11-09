@@ -1,11 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProductDetail } from "@/features/marketplace/product-detail";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getProduct, productHref } from "@/lib/catalog";
+import { getProduct, listingHref } from "@/lib/catalog";
 import { localizedAlternates } from "@/lib/seo";
 
 type ProductPageProps = PageProps<"/[locale]/products/[id]">;
@@ -33,12 +33,12 @@ export async function generateMetadata({
 
   const description =
     summarize(product.description) ||
-    t("byBrand", { name: product.name, brand: product.brand });
+    (product.brand
+      ? t("byBrand", { name: product.name, brand: product.brand })
+      : product.name);
   // Canonical, hreflang es/en/x-default and the OpenGraph locale and URL.
-  const localized = localizedAlternates(
-    locale as Locale,
-    productHref(product.id),
-  );
+  // A service is canonical at /services/<id>.
+  const localized = localizedAlternates(locale as Locale, listingHref(product));
   const images = product.main_image
     ? [{ url: product.main_image, alt: product.name }]
     : undefined;
@@ -68,6 +68,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const t = await getTranslations("pages.product");
   const product = await getProduct(id, locale);
   if (!product) notFound();
+  // Services have their own address.
+  if (product.kind === "service") {
+    permanentRedirect(getPathname({ href: listingHref(product), locale }));
+  }
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">

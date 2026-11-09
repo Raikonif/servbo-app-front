@@ -15,6 +15,15 @@ const serverApiUrl = () => {
 
 export type Category = { id: number; name: string };
 
+// Services are listings in the same table (openspec marketplace-sections D1).
+export type ListingKind = "product" | "service";
+export type PriceType = "fixed" | "hourly" | "from" | "quote";
+// onsite: at the customer's place; provider: at the provider's place.
+export type Modality = "onsite" | "remote" | "provider";
+
+// Set when the seller has an active store; drives the store badge.
+export type StoreBadge = { name: string; slug: string; logo: string | null };
+
 export type ProductImage = {
   id: string;
   url: string; // at most 1600 px, WebP
@@ -25,13 +34,18 @@ export type ProductImage = {
 
 export type Product = {
   id: string;
+  kind: ListingKind;
+  price_type: PriceType; // always "fixed" for products
+  modality: Modality | ""; // "" for products
+  city: string;
+  store: StoreBadge | null;
   name: string;
-  brand: string;
+  brand: string; // may be blank for services
   currency: string;
   categories: Category[]; // the API returns full objects under `categories`
   description: string;
-  price: string; // decimal string, e.g. "12.50"
-  stock: number;
+  price: string; // decimal string, e.g. "12.50"; "0.00" for quote services
+  stock: number; // 0 for services
   seller: string;
   seller_name?: string;
   images: ProductImage[]; // upload order; exactly one is_main when non-empty
@@ -39,6 +53,7 @@ export type Product = {
   main_thumbnail: string | null; // for cards; see ProductImage.thumbnail
   rating_avg: string | null; // visible product reviews, e.g. "4.5"; null if none
   rating_count: number;
+  is_published?: boolean; // the seller's own list (/api/products/me/) has drafts
   created_at: string; // ISO 8601
   updated_at: string;
 };
@@ -67,10 +82,11 @@ export const catalogKeys = {
   seller: (id: string) => ["catalog", "seller", id] as const,
   sellerProducts: (id: string, page: number) =>
     ["catalog", "seller-products", id, page] as const,
+  myListings: ["catalog", "my-listings"] as const,
 };
 
 // DRF paginated list; tolerate a plain array (unpaginated endpoints).
-const toPage = <T>(payload: T[] | Page<T> | null): Page<T> => {
+export const toPage = <T>(payload: T[] | Page<T> | null): Page<T> => {
   if (!payload) return { count: 0, next: null, previous: null, results: [] };
   if (Array.isArray(payload)) {
     return {
@@ -93,7 +109,9 @@ const toPage = <T>(payload: T[] | Page<T> | null): Page<T> => {
 const REVALIDATE_SECONDS = 300;
 
 export const cacheTags = {
-  products: "products",
+  products: "products", // services are products too
+  stores: "stores",
+  store: (slug: string) => `store:${slug}`,
   sellers: "sellers", // seller directory: product counts and seller ratings
   categories: "categories",
   product: (id: string) => `product:${id}`,
@@ -103,14 +121,16 @@ export const cacheTags = {
 // Null on 404; any other failure throws so the page can show an error state.
 // `locale` is the page language: the API translates category names, and the
 // header is part of the fetch cache key, so each language is cached apart.
-async function serverGet<T>(
+// Data the API doesn't revalidate (buy requests) passes a short `revalidate`.
+export async function serverGet<T>(
   path: string,
   tags: string[],
   locale: string,
+  revalidate = REVALIDATE_SECONDS,
 ): Promise<T | null> {
   const response = await fetch(new URL(path, serverApiUrl()), {
     headers: { Accept: "application/json", "Accept-Language": locale },
-    next: { revalidate: REVALIDATE_SECONDS, tags },
+    next: { revalidate, tags },
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`${path} returned ${response.status}`);
@@ -142,9 +162,13 @@ export const getProduct = (id: string, locale: string) =>
   );
 
 // Categories are paginated (20 per page); follow `next` for the full list.
-export async function getCategories(locale: string): Promise<Category[]> {
+// Products and services have separate category lists.
+export async function getCategories(
+  locale: string,
+  kind: ListingKind = "product",
+): Promise<Category[]> {
   const categories: Category[] = [];
-  let path: string | null = "/api/categories/";
+  let path: string | null = `/api/categories/?kind=${kind}`;
   for (let i = 0; path && i < 10; i++) {
     const data: Page<Category> = toPage(
       await serverGet<Page<Category> | Category[]>(
@@ -207,6 +231,22 @@ export const removeFavorite = (productId: string) =>
     raw: true,
   });
 
+// The signed-in seller's listings, drafts included (offers attach one).
+export async function getMyListings(): Promise<Product[]> {
+  const listings: Product[] = [];
+  let path: string | null = "/api/products/me/";
+  for (let i = 0; path && i < 5; i++) {
+    const data: Page<Product> = toPage(
+      await request<Page<Product> | Product[]>(path, { raw: true }),
+    );
+    listings.push(...data.results);
+    path = data.next
+      ? new URL(data.next).pathname + new URL(data.next).search
+      : null;
+  }
+  return listings;
+}
+
 export const updateProfile = (
   userId: string,
   body: Partial<{
@@ -214,6 +254,7 @@ export const updateProfile = (
     first_name: string;
     last_name: string;
     language: string;
+    whatsapp: string;
   }>,
 ) =>
   request<SessionUser>(`/api/users/${encodeURIComponent(userId)}/`, {
@@ -239,6 +280,18 @@ export const productTransitionName = (part: "surface" | "image", id: string) =>
 
 export const productHref = (productId: string) =>
   `/products/${encodeURIComponent(productId)}`;
+
+export const serviceHref = (serviceId: string) =>
+  `/services/${encodeURIComponent(serviceId)}`;
+
+// The detail page of either kind.
+export const listingHref = (listing: Pick<Product, "id" | "kind">) =>
+  listing.kind === "service"
+    ? serviceHref(listing.id)
+    : productHref(listing.id);
+
+export const storeHref = (slug: string) =>
+  `/stores/${encodeURIComponent(slug)}`;
 
 export const sellerHref = (sellerId: string) =>
   `/sellers/${encodeURIComponent(sellerId)}`;

@@ -40,7 +40,21 @@
     "PROMO_PLAN": "This code does not apply to that pack.",
     "NETWORK_ERROR": "We could not reach the server. Check your connection and try again.",
     "THROTTLED": "Too many attempts. Wait a minute and try again.",
-    "UNKNOWN": "Something went wrong. Please try again."
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "NOT_BUYER": "Turn on your buyer profile first (it's free).",
+    "OWN_REQUEST": "You can't make an offer on your own request.",
+    "REQUEST_NOT_OPEN": "This request no longer takes offers.",
+    "ALREADY_OFFERED": "You already sent an offer for this request.",
+    "NOT_PENDING": "This was already answered. Refresh the page to see its status.",
+    "TOO_MANY_OPEN": "You have 20 open requests, the maximum. Close one to post another.",
+    "INVALID_LISTING": "You can only attach one of your own published listings.",
+    "OWN_LISTING": "You can't request a quote for your own service.",
+    "NOT_A_SERVICE": "This listing isn't a service.",
+    "ALREADY_PENDING": "You already have a pending inquiry for this service.",
+    "NOT_PURCHASABLE": "Services can't be added to the cart: request a quote instead.",
+    "NOT_SELLER": "Only sellers can do this.",
+    "STORE_EXISTS": "You already have a store.",
+    "STORE_SUSPENDED": "This store is suspended."
   },
   "fieldLabels": {
     "email": "Email",
@@ -48,7 +62,19 @@
     "first_name": "First name",
     "last_name": "Last name",
     "password": "Password",
-    "password_confirmation": "Password confirmation"
+    "password_confirmation": "Password confirmation",
+    "whatsapp": "WhatsApp",
+    "price": "Price",
+    "message": "Message",
+    "title": "Title",
+    "description": "Description",
+    "quantity": "Quantity",
+    "budget_max": "Budget",
+    "city": "City",
+    "preferred_date": "Preferred date",
+    "listing": "Listing",
+    "category": "Category",
+    "condition": "Condition"
   },
   "auth": {
     "loading": "Loading…",
@@ -116,7 +142,15 @@
       "signIn": "Sign in",
       "signUp": "Sign up",
       "createAccount": "Create account",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "open": "Account menu",
+      "label": "Your account",
+      "activity": "My activity",
+      "orders": "Orders",
+      "profile": "Profile",
+      "billing": "Billing",
+      "creator": "Creator App",
+      "becomeSeller": "Become a seller"
     },
     "verify": {
       "verifying": "Verifying your email…",
@@ -144,7 +178,11 @@
     "languageHelp": "Used for this store, the Creator app and the emails we send you.",
     "billing": "Billing",
     "openCreator": "Open the Creator app",
-    "becomeSeller": "Become a seller"
+    "becomeSeller": "Become a seller",
+    "whatsapp": "WhatsApp",
+    "whatsappPlaceholder": "71234567",
+    "whatsappHelp": "Only shown to people whose offer or inquiry you accept, or who accept yours. 8-digit numbers get +591.",
+    "whatsappInvalid": "Enter 8 to 15 digits, for example 71234567."
   },
   "account": {
     "title": "Sign-in methods",
@@ -378,7 +416,8 @@
       "inStock": "In stock",
       "sortWithCurrency": "{sort} ({currency})",
       "remove": "(remove filter)",
-      "clearAll": "Clear all"
+      "clearAll": "Clear all",
+      "countServices": "{count, plural, one {# service} other {# services}}"
     },
     "filters": {
       "button": "Filters",
@@ -394,13 +433,19 @@
       "inStockOnly": "In stock only",
       "sortBy": "Sort by",
       "applyPrice": "Apply price",
-      "apply": "Apply"
+      "apply": "Apply",
+      "modality": "Modality",
+      "anyModality": "Any modality",
+      "city": "City",
+      "anyCity": "All cities"
     },
     "search": {
       "label": "Search products",
       "placeholder": "Search products, brands…",
       "clear": "Clear search",
-      "searching": "Searching…"
+      "searching": "Searching…",
+      "servicesLabel": "Search services",
+      "servicesPlaceholder": "Plumbing, lessons, design…"
     },
     "seeMore": "See more",
     "favorite": {
@@ -433,7 +478,10 @@
       "uploaded": "Uploaded",
       "lastModified": "Last modified",
       "notModified": "Not modified",
-      "sellerFallback": "Seller"
+      "sellerFallback": "Seller",
+      "service": "Service",
+      "city": "City",
+      "provider": "Provider"
     },
     "panel": {
       "product": "Product",
@@ -446,7 +494,11 @@
       "modified": "Modified",
       "uploaded": "Uploaded",
       "photos": "Photos",
-      "none": "None"
+      "none": "None",
+      "service": "Service",
+      "modality": "Modality",
+      "city": "City",
+      "requestQuote": "Request a quote"
     },
     "modal": {
       "close": "Close",
@@ -470,17 +522,27 @@
       "previous": "Previous",
       "next": "Next",
       "page": "Page {page}"
+    },
+    "price": {
+      "hourly": "{price} / hour",
+      "from": "From {price}",
+      "quote": "On quote"
+    },
+    "modality": {
+      "onsite": "At your place",
+      "remote": "Online",
+      "provider": "At the provider's"
+    },
+    "store": {
+      "label": "Verified store {name}"
     }
   },
   "header": {
-    "nav": "Primary navigation",
-    "catalog": "Catalog",
-    "sellers": "Sellers",
-    "orders": "Orders",
-    "profile": "Profile",
-    "billing": "Billing",
-    "creator": "Creator app",
-    "becomeSeller": "Become a seller"
+    "nav": "Main navigation",
+    "products": "Products",
+    "services": "Services",
+    "buy": "Wanted",
+    "stores": "Stores"
   },
   "theme": {
     "legend": "Theme",
@@ -700,7 +762,7 @@
     "markAll": "Mark all as read",
     "loadError": "Could not load notifications.",
     "empty": "No notifications yet",
-    "emptyHint": "Order updates from sellers show up here.",
+    "emptyHint": "Updates on your orders, offers and inquiries show up here.",
     "unread": "(unread)",
     "when": {
       "now": "now",
@@ -786,6 +848,48 @@
     },
     "resetPassword": {
       "title": "Reset password"
+    },
+    "services": {
+      "title": "Services",
+      "eyebrow": "Services",
+      "subtitle": "Trusted professionals and technicians: request a free quote",
+      "categoriesLabel": "Service categories",
+      "allCategories": "All",
+      "paginationLabel": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}",
+      "noMatchesQuery": "No services match “{q}”",
+      "noMatchesFilters": "No services match these filters",
+      "noMatchesHint": "Try another word, another city or any modality.",
+      "clearFilters": "Clear filters",
+      "empty": "No services published yet",
+      "emptyHint": "Looking for someone? Post what you need and let providers reach out.",
+      "emptyCta": "Post what you need"
+    },
+    "service": {
+      "title": "Service",
+      "byBrand": "{name} by {brand}",
+      "backToServices": "Back to services"
+    },
+    "buy": {
+      "title": "Wanted"
+    },
+    "buyNew": {
+      "title": "Post what you need"
+    },
+    "buyRequest": {
+      "title": "Request",
+      "description": "Someone is looking for this on Servbo. Have it? Send your offer."
+    },
+    "stores": {
+      "title": "Stores"
+    },
+    "store": {
+      "title": "Store"
+    },
+    "activity": {
+      "title": "My activity"
     }
   },
   "status": {
@@ -813,11 +917,297 @@
       "title": "Product not available",
       "description": "This product was removed or the link is wrong.",
       "back": "Back to marketplace"
+    },
+    "buyUnavailable": {
+      "title": "We can't load the requests",
+      "description": "Requests aren't available right now. Try again in a few seconds."
+    },
+    "storesUnavailable": {
+      "title": "We can't load the stores",
+      "description": "The store directory isn't available right now. Try again in a few seconds."
+    },
+    "serviceNotFound": {
+      "title": "Service unavailable",
+      "description": "This service was removed or the link is wrong.",
+      "back": "See services"
+    },
+    "storeNotFound": {
+      "title": "Store unavailable",
+      "description": "This store doesn't exist or isn't active.",
+      "back": "See stores"
     }
   },
   "seo": {
     "homeDescription": "Browse and buy products from independent sellers in Bolivia, all in one place.",
     "sellersDescription": "Meet Servbo's independent sellers and their products.",
-    "pricingDescription": "Selling on Servbo is free: get free credits every cycle to publish, and buy credit packs that never expire."
+    "pricingDescription": "Selling on Servbo is free: get free credits every cycle to publish, and buy credit packs that never expire.",
+    "servicesDescription": "Find services in Bolivia: plumbing, lessons, design, events and more. Request free quotes.",
+    "buyDescription": "Post what you want to buy and get offers from sellers and providers in Bolivia.",
+    "storesDescription": "Verified Servbo stores with their products and services."
+  },
+  "contact": {
+    "whatsapp": "Message on WhatsApp",
+    "whatsappLabel": "Your WhatsApp",
+    "whatsappPlaceholder": "71234567",
+    "whatsappHint": "Saved to your profile. The other person only sees it once accepted.",
+    "whatsappInvalid": "Enter 8 to 15 digits, for example 71234567.",
+    "revealed": "{name}'s contact"
+  },
+  "inquiry": {
+    "title": "Request a quote",
+    "hint": "Tell the provider what you need. If they accept, you'll see their WhatsApp.",
+    "signInHint": "Sign in to request a quote. It's free.",
+    "signIn": "Sign in to request a quote",
+    "own": "This is your service. Inquiries reach you in the Creator App.",
+    "openInbox": "See received inquiries",
+    "sent": "Inquiry sent!",
+    "sentHint": "We'll let you know when the provider answers. If they accept, you'll see their WhatsApp in My activity.",
+    "seeActivity": "See it in My activity",
+    "message": "What do you need?",
+    "messagePlaceholder": "E.g. I need a kitchen leak fixed, Sopocachi area.",
+    "preferredDate": "Preferred date",
+    "optional": "(optional)",
+    "submit": "Send inquiry",
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    }
+  },
+  "buying": {
+    "status": {
+      "open": "Open",
+      "fulfilled": "Fulfilled",
+      "closed": "Closed",
+      "expired": "Expired"
+    },
+    "offerStatus": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "timeLeft": {
+      "until": "Until {date}",
+      "expired": "Expired",
+      "days": "{count, plural, one {# day left} other {# days left}}",
+      "hours": "{count, plural, one {# hour left} other {# hours left}}",
+      "soon": "Ends soon"
+    },
+    "budgetUpTo": "Up to {price}",
+    "noBudget": "No budget",
+    "kind": {
+      "product": "Product",
+      "service": "Service"
+    },
+    "quantity": "{count, plural, one {# unit} other {# units}}",
+    "condition": {
+      "new": "New",
+      "used": "Used",
+      "any": "New or used"
+    },
+    "offerCount": "{count, plural, =0 {No offers yet} one {# offer} other {# offers}}",
+    "filters": {
+      "search": "Search what people want",
+      "searchPlaceholder": "Search: phone, plumber, bike…",
+      "kind": "Type",
+      "anyKind": "Products and services",
+      "category": "Category",
+      "anyCategory": "All categories",
+      "categoryHint": "Pick a type to filter by category",
+      "city": "City",
+      "anyCity": "All cities",
+      "ordering": "Sort by",
+      "orderings": {
+        "newest": "Newest",
+        "budget": "Budget: low to high",
+        "-budget": "Budget: high to low"
+      }
+    },
+    "list": {
+      "eyebrow": "Wanted",
+      "title": "What people want to buy",
+      "subtitle": "Have what they need? Send an offer. Looking for something? Post it for free and get offers.",
+      "cta": "Post what you need",
+      "count": "{count, plural, one {# open request} other {# open requests}}",
+      "clearFilters": "Clear filters",
+      "noMatches": "No requests match these filters",
+      "empty": "No open requests yet",
+      "emptyHint": "Be the first: say what you need and let sellers find you.",
+      "pagination": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}"
+    },
+    "new": {
+      "back": "Back to Wanted",
+      "title": "Post what you need",
+      "subtitle": "Free. Sellers and providers send you offers and you pick the best one."
+    },
+    "activate": {
+      "title": "Turn on your buyer profile",
+      "body": "It's free and you only do it once.",
+      "benefits": {
+        "post": "Post up to 20 requests at a time; each lasts 30 days and can be renewed.",
+        "offers": "Get priced offers and compare them in one place.",
+        "whatsapp": "Accept an offer to see the seller's WhatsApp and arrange the details."
+      },
+      "button": "Turn on buyer profile (free)"
+    },
+    "form": {
+      "seeMine": "See my requests",
+      "kind": "What are you looking for?",
+      "titleLabel": "Title",
+      "titlePlaceholder": "E.g. iPhone 13, 128 GB",
+      "titlePlaceholderService": "E.g. Electrician to install 4 lights",
+      "description": "Details",
+      "descriptionPlaceholder": "Brand, model, colour, when you need it…",
+      "category": "Category",
+      "optional": "(optional)",
+      "noCategory": "No category",
+      "quantity": "Quantity",
+      "budget": "Maximum budget",
+      "budgetPlaceholder": "E.g. 500",
+      "currency": "Currency",
+      "budgetHint": "Leave it empty if you'd rather get proposals.",
+      "condition": "Condition",
+      "city": "City",
+      "cityPlaceholder": "E.g. La Paz",
+      "whatsappHint": "Optional for now: you'll need it to accept an offer. Saved to your profile.",
+      "submit": "Post request",
+      "footnote": "Your request stays visible for 30 days. Close or renew it whenever you like."
+    },
+    "detail": {
+      "back": "Back to Wanted",
+      "notFoundTitle": "Request unavailable",
+      "notFoundBody": "This request was closed, expired or the link is wrong.",
+      "seeAll": "See open requests",
+      "quantity": "Quantity",
+      "condition": "Condition",
+      "city": "City",
+      "category": "Category",
+      "postedBy": "Posted by {name} on {date}"
+    },
+    "owner": {
+      "title": "Your request",
+      "openHint": "Compare the offers and accept the one that suits you. Accepting closes the request.",
+      "expiredHint": "It expired and no longer shows in Wanted. Renew it to get more offers.",
+      "fulfilledHint": "You accepted an offer. Arrange the details with the seller on WhatsApp.",
+      "closedHint": "You closed this request.",
+      "renew": "Renew for 30 days",
+      "close": "Close request",
+      "closeConfirm": "Close the request? You won't get more offers.",
+      "closeYes": "Yes, close it",
+      "cancel": "Cancel",
+      "saved": "Done, your change is saved.",
+      "offers": "{count, plural, =0 {Offers} one {# offer received} other {# offers received}}",
+      "noOffers": "No offers yet",
+      "noOffersHint": "We'll let you know by email and in the bell as soon as one arrives."
+    },
+    "offer": {
+      "by": "{name} · {date}",
+      "listing": "Attached listing",
+      "accept": "Accept",
+      "confirmAccept": "Confirm and accept",
+      "decline": "Decline",
+      "acceptHint": "Accepting declines the other offers, and you both see each other's WhatsApp.",
+      "acceptWhatsappHint": "The seller will see it to arrange things with you. Saved to your profile."
+    },
+    "offerForm": {
+      "title": "Have it? Send your offer",
+      "hint": "If the buyer accepts, you'll both see each other's WhatsApp to arrange the details.",
+      "signInHint": "Sign in to send an offer. It's free.",
+      "signIn": "Sign in to make an offer",
+      "closed": "This request no longer takes offers.",
+      "seeOthers": "See other requests",
+      "yourOffer": "Your offer",
+      "pendingHint": "The buyer hasn't answered yet. We'll let you know.",
+      "withdraw": "Withdraw offer",
+      "price": "Your price ({currency})",
+      "message": "Message",
+      "messagePlaceholder": "Condition, warranty, when you can deliver…",
+      "listing": "Attach a listing",
+      "optional": "(optional)",
+      "loadingListings": "Loading your listings…",
+      "noListing": "No listing",
+      "submit": "Send offer"
+    }
+  },
+  "stores": {
+    "verified": "Verified store",
+    "counts": "{products, plural, one {# product} other {# products}} · {services, plural, one {# service} other {# services}}",
+    "eyebrow": "Official stores",
+    "title": "Stores",
+    "subtitle": "Businesses verified by Servbo, with their products and services",
+    "search": "Search stores",
+    "searchPlaceholder": "Search stores…",
+    "city": "City",
+    "anyCity": "All cities",
+    "apply": "Search",
+    "count": "{count, plural, one {# store} other {# stores}}",
+    "clearFilters": "Clear filters",
+    "noMatches": "No stores match your search",
+    "empty": "No stores yet",
+    "emptyHint": "Meanwhile, browse products from independent sellers.",
+    "browseProducts": "See products",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "sellersTitle": "Independent sellers",
+    "sellersHint": "Meet the people selling on Servbo without a store.",
+    "detail": {
+      "back": "All stores",
+      "verified": "Verified",
+      "whatsapp": "Message the store",
+      "tabs": "Store catalog",
+      "products": "Products",
+      "services": "Services",
+      "noProducts": "This store has no published products yet.",
+      "noServices": "This store has no published services yet.",
+      "loadError": "We couldn't load the store's catalog. Try again in a few seconds.",
+      "pagination": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}"
+    }
+  },
+  "activity": {
+    "title": "My activity",
+    "subtitle": "Your requests, the offers you sent and your service inquiries",
+    "newRequest": "Post a request",
+    "tabs": "My activity sections",
+    "tab": {
+      "requests": "My requests",
+      "offers": "Offers sent",
+      "inquiries": "Inquiries sent"
+    },
+    "loadError": "We couldn't load this list.",
+    "tryAgain": "Try again",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "requests": {
+      "empty": "You haven't posted any requests yet",
+      "emptyHint": "Say what you want to buy and get offers without going store by store.",
+      "emptyCta": "Post what you need"
+    },
+    "offers": {
+      "empty": "You haven't sent any offers yet",
+      "emptyHint": "See what people want to buy and offer what you have.",
+      "emptyCta": "See requests",
+      "summary": "You offered {price} · {date}",
+      "withdraw": "Withdraw offer"
+    },
+    "inquiries": {
+      "empty": "You haven't sent any inquiries yet",
+      "emptyHint": "Find a service and request a free quote.",
+      "emptyCta": "See services",
+      "summary": "{provider} · {price} · {date}",
+      "preferredDate": "Preferred date: {date}",
+      "cancel": "Cancel inquiry"
+    }
   }
 }
