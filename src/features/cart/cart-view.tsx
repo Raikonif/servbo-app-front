@@ -15,6 +15,7 @@ import {
   useRemoveFromCart,
   useSetCartQuantity,
 } from "@/hooks/use-cart";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import type { CartGroup, CartItem } from "@/lib/cart";
@@ -86,6 +87,7 @@ export function CartView() {
 
 function SellerGroup({ group }: { group: CartGroup }) {
   const t = useTranslations("cart");
+  const paymentsEnabled = usePaymentsEnabled();
   const format = useFormat();
   return (
     <section
@@ -98,7 +100,7 @@ function SellerGroup({ group }: { group: CartGroup }) {
         </h2>
         <p className="text-xs text-muted">
           {t("options", {
-            payment: group.accepts_qr ? "qrOrCash" : "cash",
+            payment: paymentsEnabled && group.accepts_qr ? "qrOrCash" : "cash",
             delivery: group.pickup ? "both" : "delivery",
           })}
         </p>

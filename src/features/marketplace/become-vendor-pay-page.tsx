@@ -19,6 +19,7 @@ import {
   useSellerSubscription,
   useShowBillingState,
 } from "@/hooks/use-billing";
+import { useFeatures } from "@/hooks/use-features";
 import { useNow } from "@/hooks/use-now";
 import { useFormat } from "@/i18n/format";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -64,8 +65,12 @@ export function BecomeVendorPayPage() {
 
   // Nothing to show for this id: the open payment if there is one (it was
   // replaced, or the link had no id), otherwise the packs.
-  const redirectTo =
-    view === "none"
+  // Payments switched off while the page was open (the route itself
+  // redirects on the server): back to the free options.
+  const paymentsOff = useFeatures().data?.payments === false;
+  const redirectTo = paymentsOff
+    ? "/become-a-vendor"
+    : view === "none"
       ? pending
         ? payHref(pending.id)
         : "/become-a-vendor"
@@ -88,7 +93,9 @@ export function BecomeVendorPayPage() {
   });
 
   let content: ReactNode;
-  if (subscription.isError && !state) {
+  if (paymentsOff) {
+    content = <div className="h-96 animate-pulse rounded-lg bg-surface-2" />;
+  } else if (subscription.isError && !state) {
     content = (
       <section className={card}>
         <p className="text-sm text-muted">{t("loadError")}</p>

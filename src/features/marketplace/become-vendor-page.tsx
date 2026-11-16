@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   CircleCheck,
@@ -20,9 +20,11 @@ import {
   useSellerSubscription,
   useShowBillingState,
 } from "@/hooks/use-billing";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useNow } from "@/hooks/use-now";
 import { useFormat } from "@/i18n/format";
 import { Link, useRouter } from "@/i18n/navigation";
+import { AuthError } from "@/lib/auth/errors";
 import {
   type CreditPricing,
   cancelPayment,
@@ -32,6 +34,7 @@ import {
   type PromotionCheck,
   startPackPayment,
 } from "@/lib/billing";
+import { featureKeys } from "@/lib/features";
 import {
   BecomeSellerCard,
   card,
@@ -49,8 +52,12 @@ export function BecomeVendorPage() {
   const t = useTranslations("becomeSeller");
   const tc = useTranslations("credits");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const subscription = useSellerSubscription();
-  const packs = useCreditPacks();
+  // Payments switched off: no packs, no pending QR and no codes (publishing
+  // is free meanwhile); becoming a seller still works.
+  const paymentsEnabled = usePaymentsEnabled();
+  const packs = useCreditPacks({ enabled: paymentsEnabled });
   const showState = useShowBillingState();
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
   // A checked promotion code (openspec subscription-promotions): a bonus code
@@ -70,6 +77,12 @@ export function BecomeVendorPage() {
       showState(next);
       const id = next.pending_payment?.id ?? next.last_purchase?.id;
       if (id) router.push(payHref(id));
+    },
+    // Switched off since the page loaded: hide the packs.
+    onError: (error) => {
+      if (error instanceof AuthError && error.code === "PAYMENTS_DISABLED") {
+        void queryClient.invalidateQueries({ queryKey: featureKeys.all });
+      }
     },
   });
   const redeem = useRedeemPromotion();
@@ -151,7 +164,7 @@ export function BecomeVendorPage() {
   } else {
     content = (
       <>
-        {pending ? (
+        {pending && paymentsEnabled ? (
           <ContinuePaymentCard
             busy={cancel.isPending}
             error={cancel.error?.message ?? null}
@@ -173,24 +186,28 @@ export function BecomeVendorPage() {
         ) : (
           <BecomeSellerCard state={state} />
         )}
-        {buyPacks}
+        {/* Payments off: no packs and no codes (publishing is free). */}
+        {paymentsEnabled ? buyPacks : null}
       </>
     );
   }
 
-  const steps = pricing
-    ? [
-        t("steps.free", {
-          count: pricing.free_credits,
-          days: pricing.period_days,
-        }),
-        t("steps.costs", {
-          publish: pricing.publish_cost,
-          edit: pricing.edit_cost,
-        }),
-        t("steps.more"),
-      ]
-    : [t("steps.freeDefault"), t("steps.costsDefault"), t("steps.more")];
+  // Payments off: publishing is free, so no credit steps at all.
+  const steps = !paymentsEnabled
+    ? [t("steps.join"), t("steps.publishFree")]
+    : pricing
+      ? [
+          t("steps.free", {
+            count: pricing.free_credits,
+            days: pricing.period_days,
+          }),
+          t("steps.costs", {
+            publish: pricing.publish_cost,
+            edit: pricing.edit_cost,
+          }),
+        ]
+      : [t("steps.freeDefault"), t("steps.costsDefault")];
+  if (paymentsEnabled) steps.push(t("steps.more"));
 
   return (
     <main>
@@ -204,15 +221,18 @@ export function BecomeVendorPage() {
             {t("title")}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
-            {pricing
-              ? t.rich("intro", {
-                  count: pricing.free_credits,
-                  days: pricing.period_days,
-                  b: (chunks) => (
-                    <span className="font-medium text-fg">{chunks}</span>
-                  ),
-                })
-              : t("introDefault")}
+            {!paymentsEnabled
+              ? t("introFree")
+              : pricing
+                ? t.rich("intro", {
+                    count: pricing.free_credits,
+                    days: pricing.period_days,
+                    b: (chunks) => (
+                      <span className="font-medium text-fg">{chunks}</span>
+                    ),
+                  })
+                : t("introDefault")}
+            {paymentsEnabled ? ` ${t("introPacks")}` : null}
           </p>
           <ol className="mt-8 space-y-3 text-sm text-muted">
             {steps.map((step, index) => (
@@ -224,7 +244,9 @@ export function BecomeVendorPage() {
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-xs text-muted">{t("footnote")}</p>
+          {paymentsEnabled ? (
+            <p className="mt-6 text-xs text-muted">{t("footnote")}</p>
+          ) : null}
           <Link
             className="mt-4 inline-flex text-sm font-medium text-accent-text hover:text-accent-text"
             href="/billing"

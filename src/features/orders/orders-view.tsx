@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ChevronLeft, ChevronRight, Package } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { getOrders, orderHref, orderKeys } from "@/lib/orders";
@@ -17,6 +18,7 @@ export function OrdersView() {
   const params = useSearchParams();
   const placed = (params.get("placed") ?? "").split(",").filter(Boolean);
   const page = Math.max(1, Number(params.get("page")) || 1);
+  const paymentsEnabled = usePaymentsEnabled();
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: orderKeys.list(page),
     queryFn: () => getOrders(page),
@@ -44,7 +46,10 @@ export function OrdersView() {
                 codes: placed.join(", "),
               })}
             </p>
-            <p className="mt-1 text-sm text-muted">{t("placed.hint")}</p>
+            <p className="mt-1 text-sm text-muted">
+              {/* Payments off: every new order is cash, no QR wording. */}
+              {paymentsEnabled ? t("placed.hint") : t("placed.hintCash")}
+            </p>
           </div>
         </div>
       ) : null}

@@ -4,7 +4,7 @@ import { type CatalogQuery, toApiParams } from "@/lib/catalog-query";
 // Server components fetch public catalog data straight from the API:
 // BACKEND_URL is the in-network address (backend:8000 in containers, the
 // service binding on Vercel). Read per call: bindings exist only at runtime.
-const serverApiUrl = () => {
+export const serverApiUrl = () => {
   const publicUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
   return (
     process.env.BACKEND_URL ??

@@ -13,6 +13,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useCart } from "@/hooks/use-cart";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useFormat } from "@/i18n/format";
 import { Link, useRouter } from "@/i18n/navigation";
 import { type CartGroup, cartHref, cartKeys } from "@/lib/cart";
@@ -53,6 +54,8 @@ export function CheckoutView() {
   const queryClient = useQueryClient();
   const onlySeller = useSearchParams().get("seller");
   const { cart, isPending } = useCart();
+  // Payments switched off: cash only, and the QR option is not shown at all.
+  const paymentsEnabled = usePaymentsEnabled();
   const lastDelivery = useQuery({
     queryKey: orderKeys.lastDelivery,
     queryFn: getLastDelivery,
@@ -75,12 +78,18 @@ export function CheckoutView() {
     setPrefilled(true);
   }, [lastDelivery.isSuccess, lastDelivery.data, prefilled]);
 
-  const choiceFor = (group: CartGroup): Choice =>
-    choices[group.seller.id] ?? {
-      payment: group.accepts_qr ? "qr" : "cash",
+  const offersQr = (group: CartGroup) => paymentsEnabled && group.accepts_qr;
+  const choiceFor = (group: CartGroup): Choice => {
+    const choice = choices[group.seller.id] ?? {
+      payment: offersQr(group) ? "qr" : "cash",
       delivery: "delivery",
       note: "",
     };
+    // A QR picked before payments were switched off falls back to cash.
+    return choice.payment === "qr" && !offersQr(group)
+      ? { ...choice, payment: "cash" }
+      : choice;
+  };
   const setChoice = (
     sellerId: string,
     change: Partial<Choice>,
@@ -205,19 +214,21 @@ export function CheckoutView() {
               <fieldset className="mt-5">
                 <legend className="text-sm font-medium">{t("payment")}</legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <Option
-                    checked={choice.payment === "qr"}
-                    description={
-                      group.accepts_qr ? t("qrHint") : t("qrUnavailable")
-                    }
-                    disabled={!group.accepts_qr}
-                    icon={<QrCode size={18} />}
-                    label={t("method.qr")}
-                    name={`payment-${group.seller.id}`}
-                    onChange={() =>
-                      setChoice(group.seller.id, { payment: "qr" }, group)
-                    }
-                  />
+                  {paymentsEnabled ? (
+                    <Option
+                      checked={choice.payment === "qr"}
+                      description={
+                        group.accepts_qr ? t("qrHint") : t("qrUnavailable")
+                      }
+                      disabled={!group.accepts_qr}
+                      icon={<QrCode size={18} />}
+                      label={t("method.qr")}
+                      name={`payment-${group.seller.id}`}
+                      onChange={() =>
+                        setChoice(group.seller.id, { payment: "qr" }, group)
+                      }
+                    />
+                  ) : null}
                   <Option
                     checked={choice.payment === "cash"}
                     description={t("cashHint")}

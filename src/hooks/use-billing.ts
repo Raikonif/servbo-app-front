@@ -20,11 +20,13 @@ import {
   type SellerSubscriptionState,
 } from "@/lib/billing";
 
-export function useCreditPacks() {
+// `enabled: false` while payments are switched off: there is nothing to sell.
+export function useCreditPacks({ enabled = true } = {}) {
   return useQuery({
     queryKey: billingKeys.creditPacks,
     queryFn: getCreditPacks,
     staleTime: 5 * 60_000,
+    enabled,
   });
 }
 

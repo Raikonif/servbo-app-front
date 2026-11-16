@@ -15,6 +15,10 @@ vi.mock("@/lib/catalog", async (original) => ({
     ],
   })),
 }));
+const features = vi.hoisted(() => ({ payments: true }));
+vi.mock("@/lib/features", () => ({
+  getServerFeatures: vi.fn(async () => ({ ...features })),
+}));
 vi.mock("@/lib/stores", () => ({
   getStores: vi.fn(async () => ({
     count: 1,
@@ -56,5 +60,13 @@ describe("sitemap", () => {
       en: "https://servbo.test/en/products/p1",
       "x-default": "https://servbo.test/",
     });
+  });
+
+  it("leaves /pricing out while payments are switched off", async () => {
+    features.payments = false;
+    const urls = (await sitemap()).map((entry) => entry.url);
+    features.payments = true;
+    expect(urls).not.toContain("https://servbo.test/es/pricing");
+    expect(urls).toContain("https://servbo.test/es/sellers");
   });
 });

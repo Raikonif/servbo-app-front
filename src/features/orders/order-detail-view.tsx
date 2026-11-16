@@ -11,6 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { RateOrder } from "@/features/reviews/rate-order";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useNow } from "@/hooks/use-now";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -35,6 +36,9 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
   const t = useTranslations("orders");
   const format = useFormat();
   const queryClient = useQueryClient();
+  // Payments switched off: no QR, no receipt upload and no "pay by QR"
+  // wording; a QR order placed before the switch waits for the seller.
+  const paymentsEnabled = usePaymentsEnabled();
   const {
     data: order,
     isPending,
@@ -89,7 +93,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
         })}
       </p>
 
-      <StatusTimeline order={order} />
+      <StatusTimeline order={order} paymentsEnabled={paymentsEnabled} />
 
       {order.status === "cancelled" ? (
         <div className="mt-6 rounded-2xl border border-line bg-surface-2 p-4 text-sm">
@@ -114,11 +118,21 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
                 b: bold,
               })
             : order.confirmed_at
-              ? t("detail.confirmedQrOn", {
-                  date: format.dateTime(order.confirmed_at),
-                  pickup: pickup ? "yes" : "no",
-                })
-              : t("detail.confirmedQr", { pickup: pickup ? "yes" : "no" })}
+              ? t(
+                  paymentsEnabled
+                    ? "detail.confirmedQrOn"
+                    : "detail.confirmedOrderOn",
+                  {
+                    date: format.dateTime(order.confirmed_at),
+                    pickup: pickup ? "yes" : "no",
+                  },
+                )
+              : t(
+                  paymentsEnabled
+                    ? "detail.confirmedQr"
+                    : "detail.confirmedOrder",
+                  { pickup: pickup ? "yes" : "no" },
+                )}
         </div>
       ) : order.status === "shipped" || order.status === "ready_for_pickup" ? (
         <div className="mt-6 rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm text-accent-text">
@@ -154,12 +168,18 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
         </div>
       ) : null}
 
-      {pending && order.expires_at ? (
+      {pending && order.expires_at && paymentsEnabled ? (
         <PaymentDeadline expiresAt={order.expires_at} />
       ) : null}
 
       {pending && order.payment_method === "qr" ? (
-        <PayByQr onUpdated={update} order={order} />
+        paymentsEnabled ? (
+          <PayByQr onUpdated={update} order={order} />
+        ) : (
+          <div className="mt-6 rounded-2xl border border-line bg-surface p-4 text-sm">
+            {t("detail.sellerWillConfirm")}
+          </div>
+        )
       ) : null}
 
       <section className="mt-6 overflow-hidden rounded-3xl border border-line bg-surface">
@@ -327,14 +347,25 @@ type Step = { label: string; at: string | null; cancelled?: boolean };
 
 // Placed → Paid (QR only) → Shipped / Ready for pickup → Delivered. A
 // cancelled order shows the steps it reached and then who cancelled it.
-function StatusTimeline({ order }: { order: OrderDetail }) {
+function StatusTimeline({
+  order,
+  paymentsEnabled,
+}: {
+  order: OrderDetail;
+  paymentsEnabled: boolean;
+}) {
   const t = useTranslations("orders.timeline");
   const format = useFormat();
   const pickup = order.delivery_method === "pickup";
   const steps: Step[] = [
     { label: t("placed"), at: order.created_at },
     ...(order.payment_method === "qr"
-      ? [{ label: t("paid"), at: order.confirmed_at }]
+      ? [
+          {
+            label: paymentsEnabled ? t("paid") : t("confirmed"),
+            at: order.confirmed_at,
+          },
+        ]
       : []),
     pickup
       ? { label: t("ready"), at: order.ready_at }

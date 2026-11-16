@@ -15,6 +15,7 @@ import {
   useCreditEntries,
   useSellerSubscription,
 } from "@/hooks/use-billing";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { EntityTable } from "./entity-table";
@@ -47,6 +48,10 @@ export function BillingPage() {
   const tc = useTranslations("credits");
   const format = useFormat();
   const subscriptionQuery = useSellerSubscription();
+  // Payments switched off: no "buy more" link, no pending QR, no pack
+  // wording and no credit balances or costs (publishing is free meanwhile);
+  // the receipts and the credit history still show.
+  const paymentsEnabled = usePaymentsEnabled();
   const recordsQuery = useBillingRecords();
   const state = subscriptionQuery.data;
   const credits = state?.credits;
@@ -65,8 +70,8 @@ export function BillingPage() {
               {t("title")}
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-              {t("intro")}
-              {pricing
+              {paymentsEnabled ? t("intro") : t("introCredits")}
+              {pricing && paymentsEnabled
                 ? ` ${t("costs", {
                     publish: pricing.publish_cost,
                     edit: pricing.edit_cost,
@@ -77,6 +82,27 @@ export function BillingPage() {
           <section className="rounded-lg border border-accent/40 bg-accent-soft p-5">
             {subscriptionQuery.isPending ? (
               <div className="h-20 animate-pulse rounded-lg bg-accent-soft" />
+            ) : !paymentsEnabled ? (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-lg font-semibold text-fg">
+                    {tc("freeForNowTitle")}
+                  </p>
+                  {state?.is_seller ? <StatusBadge status="active" /> : null}
+                </div>
+                <p className="mt-2 text-sm text-accent-text">
+                  {tc("freeForNow")}
+                </p>
+                {state?.is_seller ? null : (
+                  <Link
+                    className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-accent-text hover:text-accent-text"
+                    href="/become-a-vendor"
+                  >
+                    {t("openStore")}
+                    <ArrowRight size={16} />
+                  </Link>
+                )}
+              </>
             ) : (
               <>
                 <div className="flex items-start justify-between gap-3">
@@ -117,35 +143,39 @@ export function BillingPage() {
             label={t("account")}
             value={state?.is_seller ? t("seller") : t("buyer")}
           />
-          <StatCard
-            helper={
-              state?.is_seller && credits?.free_resets_at
-                ? pricing
-                  ? tc("resetsTo", {
-                      count: pricing.free_credits,
-                      date: format.date(credits.free_resets_at),
-                    })
-                  : tc("resetsOn", {
-                      date: format.date(credits.free_resets_at),
-                    })
-                : t("freeHelper")
-            }
-            icon={Gift}
-            label={tc("free")}
-            value={format.number(credits?.free ?? 0)}
-          />
-          <StatCard
-            helper={
-              state?.pending_payment
-                ? t("pendingPayment", {
-                    reference: state.pending_payment.reference,
-                  })
-                : tc("neverExpire")
-            }
-            icon={Coins}
-            label={tc("paid")}
-            value={format.number(credits?.paid ?? 0)}
-          />
+          {paymentsEnabled ? (
+            <>
+              <StatCard
+                helper={
+                  state?.is_seller && credits?.free_resets_at
+                    ? pricing
+                      ? tc("resetsTo", {
+                          count: pricing.free_credits,
+                          date: format.date(credits.free_resets_at),
+                        })
+                      : tc("resetsOn", {
+                          date: format.date(credits.free_resets_at),
+                        })
+                    : t("freeHelper")
+                }
+                icon={Gift}
+                label={tc("free")}
+                value={format.number(credits?.free ?? 0)}
+              />
+              <StatCard
+                helper={
+                  state?.pending_payment
+                    ? t("pendingPayment", {
+                        reference: state.pending_payment.reference,
+                      })
+                    : tc("neverExpire")
+                }
+                icon={Coins}
+                label={tc("paid")}
+                value={format.number(credits?.paid ?? 0)}
+              />
+            </>
+          ) : null}
         </section>
 
         {recordsQuery.isPending ? (
@@ -235,7 +265,9 @@ export function BillingPage() {
           />
         )}
         <CreditHistory />
-        <p className="text-xs leading-5 text-muted">{t("footnote")}</p>
+        {paymentsEnabled ? (
+          <p className="text-xs leading-5 text-muted">{t("footnote")}</p>
+        ) : null}
       </section>
     </main>
   );

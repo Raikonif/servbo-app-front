@@ -3,6 +3,7 @@
 import { ArrowRight, BadgeCheck, Coins, Rocket, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActivateSeller } from "@/hooks/use-billing";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useFormat } from "@/i18n/format";
 import {
   CREATOR_URL,
@@ -57,6 +58,8 @@ export function SellerCreditsCard({
 }) {
   const t = useTranslations("credits");
   const format = useFormat();
+  // Payments switched off: publishing costs no credits, so no balances.
+  const paymentsEnabled = usePaymentsEnabled();
   const { credits, pricing, products } = state;
   return (
     <section className={card}>
@@ -67,33 +70,37 @@ export function SellerCreditsCard({
         {title ?? t("sellerCard.title")}
       </h2>
       <dl className="mt-4 space-y-2 text-sm">
-        <div className={row}>
-          <dt className="text-muted">{t("free")}</dt>
-          <dd className="text-right font-medium text-fg">
-            {t("count", { count: credits.free })}
-            {credits.free_resets_at ? (
-              <span className="block text-xs font-normal text-muted">
-                {pricing
-                  ? t("resetsTo", {
-                      count: pricing.free_credits,
-                      date: format.date(credits.free_resets_at),
-                    })
-                  : t("resetsOn", {
-                      date: format.date(credits.free_resets_at),
-                    })}
-              </span>
-            ) : null}
-          </dd>
-        </div>
-        <div className={row}>
-          <dt className="text-muted">{t("paid")}</dt>
-          <dd className="text-right font-medium text-fg">
-            {t("count", { count: credits.paid })}
-            <span className="block text-xs font-normal text-muted">
-              {t("neverExpire")}
-            </span>
-          </dd>
-        </div>
+        {paymentsEnabled ? (
+          <>
+            <div className={row}>
+              <dt className="text-muted">{t("free")}</dt>
+              <dd className="text-right font-medium text-fg">
+                {t("count", { count: credits.free })}
+                {credits.free_resets_at ? (
+                  <span className="block text-xs font-normal text-muted">
+                    {pricing
+                      ? t("resetsTo", {
+                          count: pricing.free_credits,
+                          date: format.date(credits.free_resets_at),
+                        })
+                      : t("resetsOn", {
+                          date: format.date(credits.free_resets_at),
+                        })}
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+            <div className={row}>
+              <dt className="text-muted">{t("paid")}</dt>
+              <dd className="text-right font-medium text-fg">
+                {t("count", { count: credits.paid })}
+                <span className="block text-xs font-normal text-muted">
+                  {t("neverExpire")}
+                </span>
+              </dd>
+            </div>
+          </>
+        ) : null}
         <div className={row}>
           <dt className="text-muted">{t("sellerCard.products")}</dt>
           <dd className="text-right font-medium text-fg">
@@ -104,7 +111,9 @@ export function SellerCreditsCard({
           </dd>
         </div>
       </dl>
-      {pricing ? (
+      {!paymentsEnabled ? (
+        <p className="mt-4 text-sm leading-6 text-muted">{t("freeForNow")}</p>
+      ) : pricing ? (
         <p className="mt-4 text-sm leading-6 text-muted">
           {t("sellerCard.costs", {
             publish: pricing.publish_cost,
@@ -136,6 +145,7 @@ export function BecomeSellerCard({
 }) {
   const t = useTranslations("credits.becomeSellerCard");
   const activate = useActivateSeller();
+  const paymentsEnabled = usePaymentsEnabled();
   const { pricing, credits } = state;
   return (
     <section className={card}>
@@ -146,13 +156,15 @@ export function BecomeSellerCard({
         {title ?? t("title")}
       </h2>
       <p className="mt-2 text-sm leading-6 text-muted">
-        {pricing
-          ? t("intro", {
-              count: pricing.free_credits,
-              days: pricing.period_days,
-            })
-          : t("introDefault")}
-        {credits.paid > 0
+        {!paymentsEnabled
+          ? t("introFree")
+          : pricing
+            ? t("intro", {
+                count: pricing.free_credits,
+                days: pricing.period_days,
+              })
+            : t("introDefault")}
+        {paymentsEnabled && credits.paid > 0
           ? ` ${t("paidWaiting", { count: credits.paid })}`
           : ""}
       </p>

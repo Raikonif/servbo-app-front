@@ -3,6 +3,7 @@
 import { ArrowRight, Check, Rocket, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCreditPacks, useSellerSubscription } from "@/hooks/use-billing";
+import { usePaymentsEnabled } from "@/hooks/use-features";
 import { useSession } from "@/hooks/use-session";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -23,10 +24,21 @@ const INCLUDED = [
   "paidCredits",
 ] as const;
 
+// Payments switched off: publishing costs no credits, so no credit wording.
+const INCLUDED_FREE = ["account", "publishFree", "messages"] as const;
+
 export function PricingPage() {
   const t = useTranslations("pricing");
   const tc = useTranslations("credits");
-  const { data: packs, isPending, isError, refetch } = useCreditPacks();
+  // Payments switched off: no packs, no buy buttons and no credit costs
+  // (publishing is free meanwhile); becoming a seller still works.
+  const paymentsEnabled = usePaymentsEnabled();
+  const {
+    data: packs,
+    isPending,
+    isError,
+    refetch,
+  } = useCreditPacks({ enabled: paymentsEnabled });
   const session = useSession().data;
   const signedIn = Boolean(session?.authenticated);
   const isSeller = Boolean(session?.user?.is_seller);
@@ -48,14 +60,17 @@ export function PricingPage() {
               {t("title")}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
-              {pricing
-                ? t("intro", {
-                    days: pricing.period_days,
-                    free: pricing.free_credits,
-                    publish: pricing.publish_cost,
-                    edit: pricing.edit_cost,
-                  })
-                : t("introDefault", { days: 30 })}
+              {!paymentsEnabled
+                ? t("introFree")
+                : pricing
+                  ? t("intro", {
+                      days: pricing.period_days,
+                      free: pricing.free_credits,
+                      publish: pricing.publish_cost,
+                      edit: pricing.edit_cost,
+                    })
+                  : t("introDefault", { days: 30 })}
+              {paymentsEnabled ? ` ${t("introPacks")}` : null}
             </p>
             {/* Becoming a seller never needs a pack, so this works with no packs at all. */}
             <div className="mt-6 sm:w-72">
@@ -84,7 +99,7 @@ export function PricingPage() {
               {t("includedTitle")}
             </div>
             <ul className="mt-4 space-y-3 text-sm text-muted">
-              {INCLUDED.map((item) => (
+              {(paymentsEnabled ? INCLUDED : INCLUDED_FREE).map((item) => (
                 <li className="flex gap-2" key={item}>
                   <Check
                     className="mt-0.5 shrink-0 text-accent-text"
@@ -97,51 +112,53 @@ export function PricingPage() {
           </aside>
         </section>
 
-        <section className="mt-8">
-          {isPending ? (
-            <div className="grid gap-4 md:grid-cols-3">
-              {[0, 1, 2].map((key) => (
-                <div
-                  className="h-64 animate-pulse rounded-lg bg-surface-2"
-                  key={key}
-                />
-              ))}
-            </div>
-          ) : isError ? (
-            <article className="max-w-xl rounded-lg border border-line bg-surface p-5 shadow-sm">
-              <p className="text-sm text-muted">{tc("packs.loadError")}</p>
-              <button
-                className="mt-4 inline-flex min-h-10 items-center justify-center rounded-md border border-line px-4 text-sm font-medium text-fg hover:border-accent hover:text-accent-text"
-                onClick={() => void refetch()}
-                type="button"
-              >
-                {tc("tryAgain")}
-              </button>
-            </article>
-          ) : !packs?.length ? (
-            <article className="max-w-xl rounded-lg border border-line bg-surface p-5 shadow-sm">
-              <h2 className="text-2xl font-semibold text-fg">
-                {tc("packs.emptyTitle")}
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                {tc("packs.emptyText")}
-              </p>
-            </article>
-          ) : (
-            <ul className="grid gap-4 md:grid-cols-3">
-              {packs.slice(0, 3).map((pack) => (
-                <li key={pack.id}>
-                  <PackCard
-                    ctaHref={ctaHref}
-                    highlighted={pack.id === bestValueId}
-                    pack={pack}
-                    pricing={pricing ?? null}
+        {paymentsEnabled ? (
+          <section className="mt-8">
+            {isPending ? (
+              <div className="grid gap-4 md:grid-cols-3">
+                {[0, 1, 2].map((key) => (
+                  <div
+                    className="h-64 animate-pulse rounded-lg bg-surface-2"
+                    key={key}
                   />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                ))}
+              </div>
+            ) : isError ? (
+              <article className="max-w-xl rounded-lg border border-line bg-surface p-5 shadow-sm">
+                <p className="text-sm text-muted">{tc("packs.loadError")}</p>
+                <button
+                  className="mt-4 inline-flex min-h-10 items-center justify-center rounded-md border border-line px-4 text-sm font-medium text-fg hover:border-accent hover:text-accent-text"
+                  onClick={() => void refetch()}
+                  type="button"
+                >
+                  {tc("tryAgain")}
+                </button>
+              </article>
+            ) : !packs?.length ? (
+              <article className="max-w-xl rounded-lg border border-line bg-surface p-5 shadow-sm">
+                <h2 className="text-2xl font-semibold text-fg">
+                  {tc("packs.emptyTitle")}
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-muted">
+                  {tc("packs.emptyText")}
+                </p>
+              </article>
+            ) : (
+              <ul className="grid gap-4 md:grid-cols-3">
+                {packs.slice(0, 3).map((pack) => (
+                  <li key={pack.id}>
+                    <PackCard
+                      ctaHref={ctaHref}
+                      highlighted={pack.id === bestValueId}
+                      pack={pack}
+                      pricing={pricing ?? null}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
       </section>
     </main>
   );

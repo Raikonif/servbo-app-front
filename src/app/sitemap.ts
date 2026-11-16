@@ -8,6 +8,7 @@ import {
   storeHref,
 } from "@/lib/catalog";
 import { parseCatalogQuery } from "@/lib/catalog-query";
+import { getServerFeatures } from "@/lib/features";
 import { absoluteUrl } from "@/lib/site";
 import { getStores } from "@/lib/stores";
 
@@ -45,8 +46,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localized("/buy", { changeFrequency: "hourly", priority: 0.8 }),
     ...localized("/stores", { changeFrequency: "daily", priority: 0.8 }),
     ...localized("/sellers", { changeFrequency: "weekly" }),
-    ...localized("/pricing", { changeFrequency: "monthly" }),
   ];
+  // /pricing redirects away while payments are switched off.
+  if ((await getServerFeatures()).payments) {
+    entries.push(...localized("/pricing", { changeFrequency: "monthly" }));
+  }
   for (const kind of ["product", "service"] as ListingKind[]) {
     try {
       for (let page = 1; page <= MAX_PAGES; page++) {

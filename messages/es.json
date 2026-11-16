@@ -32,6 +32,7 @@
     "NO_CREDITS": "No tienes créditos suficientes. Espera a que se renueven tus créditos gratis o compra un paquete.",
     "ALREADY_ACTIVE": "Ya eres vendedor.",
     "PAYMENT_PROVIDER_ERROR": "No pudimos generar el QR de pago en este momento. Inténtalo de nuevo en un minuto.",
+    "PAYMENTS_DISABLED": "Los pagos con QR no están disponibles por ahora.",
     "NO_QR_AVAILABLE": "Todos los QR de pago están en uso. Inténtalo de nuevo en unos minutos.",
     "PROMO_INVALID": "Este código no es válido.",
     "PROMO_EXHAUSTED": "Este código ya se agotó.",
@@ -217,6 +218,8 @@
     "resetsOn": "Se renuevan el {date}",
     "openCreator": "Abrir el panel de App Creator",
     "history": "Historial de créditos",
+    "freeForNowTitle": "Publicar es gratis por ahora",
+    "freeForNow": "Por ahora, publicar y editar tus productos y servicios es gratis: no gasta créditos.",
     "tryAgain": "Inténtalo de nuevo",
     "packs": {
       "loadError": "No pudimos cargar los paquetes de créditos.",
@@ -244,6 +247,7 @@
       "title": "Empieza a vender gratis",
       "intro": "Abre tu tienda sin costo y recibe {count, plural, one {# crédito gratis} other {# créditos gratis}} cada {days} días.",
       "introDefault": "Abre tu tienda sin costo y recibe créditos gratis cada mes.",
+      "introFree": "Abre tu tienda sin costo. Por ahora, publicar y editar tus productos y servicios también es gratis.",
       "paidWaiting": "{count, plural, one {Tu crédito pagado te estará esperando.} other {Tus # créditos pagados te estarán esperando.}}",
       "activating": "Activando…",
       "cta": "Hazte vendedor gratis"
@@ -252,8 +256,10 @@
   "pricing": {
     "eyebrow": "Precios",
     "title": "Vende en Servbo gratis.",
-    "intro": "Hacerte vendedor no cuesta nada: cada {days} días recibes {free, plural, one {# crédito gratis} other {# créditos gratis}}. Publicar un producto cuesta {publish, plural, one {# crédito} other {# créditos}} y guardar cambios en un producto publicado cuesta {edit, plural, one {# crédito} other {# créditos}}. Los borradores son gratis. ¿Necesitas más? Compra un paquete de créditos escaneando un código QR: los créditos pagados no vencen y se gastan después de los gratis.",
-    "introDefault": "Hacerte vendedor no cuesta nada: cada {days} días recibes créditos gratis. Publicar un producto cuesta un crédito y guardar cambios en un producto publicado cuesta un crédito. Los borradores son gratis. ¿Necesitas más? Compra un paquete de créditos escaneando un código QR: los créditos pagados no vencen y se gastan después de los gratis.",
+    "intro": "Hacerte vendedor no cuesta nada: cada {days} días recibes {free, plural, one {# crédito gratis} other {# créditos gratis}}. Publicar un producto cuesta {publish, plural, one {# crédito} other {# créditos}} y guardar cambios en un producto publicado cuesta {edit, plural, one {# crédito} other {# créditos}}. Los borradores son gratis.",
+    "introDefault": "Hacerte vendedor no cuesta nada: cada {days} días recibes créditos gratis. Publicar un producto cuesta un crédito y guardar cambios en un producto publicado cuesta un crédito. Los borradores son gratis.",
+    "introFree": "Hacerte vendedor no cuesta nada y, por ahora, publicar y editar tus productos y servicios también es gratis.",
+    "introPacks": "¿Necesitas más? Compra un paquete de créditos escaneando un código QR: los créditos pagados no vencen y se gastan después de los gratis.",
     "openCreator": "Abrir App Creator",
     "cta": "Hazte vendedor gratis",
     "includedTitle": "Todo vendedor recibe",
@@ -262,7 +268,8 @@
       "freeCredits": "Créditos gratis en cada ciclo para publicar y actualizar productos",
       "drafts": "Los borradores siempre son gratis",
       "messages": "Mensajes de compradores directo a ti",
-      "paidCredits": "Los créditos pagados no vencen · pago con QR"
+      "paidCredits": "Los créditos pagados no vencen · pago con QR",
+      "publishFree": "Publicar y editar es gratis por ahora"
     },
     "bestValue": "Mejor precio",
     "buyCredits": "Comprar créditos"
@@ -271,6 +278,7 @@
     "eyebrow": "Facturación",
     "title": "Créditos y pagos",
     "intro": "Tus créditos, en qué se gastaron y los comprobantes de tus pagos con QR.",
+    "introCredits": "Tus créditos y en qué se gastaron.",
     "costs": "Publicar un producto cuesta {publish, plural, one {# crédito} other {# créditos}} y guardar cambios en un producto publicado, {edit, plural, one {# crédito} other {# créditos}}; los borradores son gratis.",
     "credits": "Créditos",
     "split": "{free} gratis · {paid} pagados",
@@ -329,14 +337,18 @@
   "becomeSeller": {
     "eyebrow": "Hazte vendedor",
     "title": "Abre tu tienda en Servbo gratis.",
-    "intro": "Hacerte vendedor no cuesta nada. Cada {days} días recibes <b>{count, plural, one {# crédito gratis} other {# créditos gratis}}</b> para publicar y actualizar tus productos: se renuevan en cada ciclo y no se acumulan. Cuando necesites más, los paquetes de créditos añaden créditos pagados que no vencen y se suman. Los créditos gratis siempre se gastan primero. Gestionas tus productos desde App Creator.",
-    "introDefault": "Hacerte vendedor no cuesta nada. Cada mes recibes créditos gratis para publicar y actualizar tus productos: se renuevan en cada ciclo y no se acumulan. Cuando necesites más, los paquetes de créditos añaden créditos pagados que no vencen y se suman. Los créditos gratis siempre se gastan primero. Gestionas tus productos desde App Creator.",
+    "intro": "Hacerte vendedor no cuesta nada. Cada {days} días recibes <b>{count, plural, one {# crédito gratis} other {# créditos gratis}}</b> para publicar y actualizar tus productos: se renuevan en cada ciclo y no se acumulan. Los créditos gratis siempre se gastan primero. Gestionas tus productos desde App Creator.",
+    "introDefault": "Hacerte vendedor no cuesta nada. Cada mes recibes créditos gratis para publicar y actualizar tus productos: se renuevan en cada ciclo y no se acumulan. Los créditos gratis siempre se gastan primero. Gestionas tus productos desde App Creator.",
+    "introFree": "Hacerte vendedor no cuesta nada y, por ahora, publicar y editar tus productos y servicios también es gratis. Gestionas tus publicaciones desde App Creator.",
+    "introPacks": "Cuando necesites más, los paquetes de créditos añaden créditos pagados que no vencen y se suman.",
     "steps": {
       "free": "Hazte vendedor gratis: recibes {count, plural, one {# crédito gratis} other {# créditos gratis}} cada {days} días",
       "costs": "Publica un producto por {publish, plural, one {# crédito} other {# créditos}} y guarda cambios en uno publicado por {edit, plural, one {# crédito} other {# créditos}}. Los borradores son gratis",
       "freeDefault": "Hazte vendedor gratis y recibe créditos gratis cada mes",
       "costsDefault": "Usa créditos para publicar y actualizar productos. Los borradores son gratis",
-      "more": "¿Necesitas más? Compra un paquete de créditos con QR: los créditos pagados no vencen"
+      "more": "¿Necesitas más? Compra un paquete de créditos con QR: los créditos pagados no vencen",
+      "join": "Hazte vendedor gratis con un clic",
+      "publishFree": "Publica y edita tus productos y servicios sin costo por ahora"
     },
     "footnote": "Los paquetes de créditos se pagan solo con QR · recibes un comprobante de pago, aún sin factura.",
     "billingLink": "Ver créditos e historial de facturación",
@@ -620,6 +632,7 @@
     "title": "Mis pedidos",
     "status": {
       "pending_payment": "Pago pendiente",
+      "awaiting_seller": "Por confirmar",
       "confirmed": "Confirmado",
       "shipped": "Enviado",
       "ready_for_pickup": "Listo para recoger",
@@ -636,6 +649,7 @@
     },
     "placed": {
       "title": "{count, plural, one {Pedido realizado} other {# pedidos realizados}}: {codes}",
+      "hintCash": "Tus pedidos en efectivo ya están confirmados: paga al recibir o al recoger.",
       "hint": "Abre cada pedido para ver cómo pagar. Pedidos con QR: paga con el QR del vendedor y adjunta tu comprobante; el vendedor confirma cuando recibe el pago. Los pedidos en efectivo ya están confirmados: paga al recibir o al recoger."
     },
     "tryAgain": "Inténtalo de nuevo",
@@ -657,6 +671,9 @@
       "shipped": "Tu pedido está en camino.",
       "readyAt": "Listo para recoger en {address}.",
       "ready": "Listo para recoger en la dirección del vendedor.",
+      "sellerWillConfirm": "El vendedor confirmará tu pedido. Te avisaremos cuando lo haga.",
+      "confirmedOrder": "El vendedor confirmó tu pedido. {pickup, select, yes {Ahora lo preparará para que lo recojas.} other {Ahora lo enviará.}}",
+      "confirmedOrderOn": "El vendedor confirmó tu pedido el {date}. {pickup, select, yes {Ahora lo preparará para que lo recojas.} other {Ahora lo enviará.}}",
       "payCashOnArrival": "Paga <b>{total}</b> en efectivo cuando lo recibas.",
       "delivered": "Entregado.",
       "deliveredOn": "Entregado el {date}.",
@@ -682,6 +699,7 @@
       "label": "Progreso del pedido",
       "placed": "Realizado",
       "paid": "Pagado",
+      "confirmed": "Confirmado",
       "ready": "Listo para recoger",
       "shipped": "Enviado",
       "delivered": "Entregado",
