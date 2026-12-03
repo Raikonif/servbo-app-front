@@ -1,7 +1,8 @@
-import { Store, WifiOff } from "lucide-react";
+import { MapPin, Store, WifiOff } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { placeLabel } from "@/features/contact/seller-contact-card";
 import { StatusPage, statusLinkStyles } from "@/features/errors/status-page";
 import { SellerLink } from "@/features/marketplace/seller-link";
 import { RatingSummary } from "@/features/reviews/stars";
@@ -82,6 +83,12 @@ export default async function SellersPage({
                     count: seller.product_count,
                   })}
                 </p>
+                {seller.city ? (
+                  <p className="flex items-center gap-1 text-xs text-muted">
+                    <MapPin aria-hidden size={12} />
+                    {placeLabel(seller.city, seller.department_name)}
+                  </p>
+                ) : null}
                 <RatingSummary
                   avg={ratingNumber(seller.rating_avg)}
                   className="text-xs"

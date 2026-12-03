@@ -969,7 +969,13 @@
     "whatsappPlaceholder": "71234567",
     "whatsappHint": "Se guarda en tu perfil. Solo lo verá la otra persona si se acepta.",
     "whatsappInvalid": "Escribe un número de 8 a 15 dígitos, por ejemplo 71234567.",
-    "revealed": "Contacto de {name}"
+    "revealed": "Contacto de {name}",
+    "seller": {
+      "title": "Ubicación y contacto",
+      "empty": "Este vendedor todavía no compartió su ubicación ni su contacto.",
+      "call": "Llamar al {phone}",
+      "links": "Redes y sitio web"
+    }
   },
   "inquiry": {
     "title": "Solicitar cotización",

@@ -3,13 +3,16 @@ import {
   BadgeCheck,
   ChevronLeft,
   ChevronRight,
-  Globe,
   MapPin,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  placeLabel,
+  SellerContactCard,
+} from "@/features/contact/seller-contact-card";
 import { WhatsappButton } from "@/features/contact/whatsapp";
 import { statusLinkStyles } from "@/features/errors/status-page";
 import { ProductGrid } from "@/features/marketplace/product-grid";
@@ -28,18 +31,6 @@ type StorePageProps = PageProps<"/[locale]/stores/[slug]">;
 type RawParams = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
-
-// Websites are typed by sellers: only http(s) becomes a link.
-const safeWebsite = (url: string) => {
-  try {
-    const parsed = new URL(url.includes("://") ? url : `https://${url}`);
-    return parsed.protocol === "https:" || parsed.protocol === "http:"
-      ? parsed
-      : null;
-  } catch {
-    return null;
-  }
-};
 
 export async function generateMetadata({
   params,
@@ -76,7 +67,6 @@ export default async function StorePage({
     seller: store.owner,
   };
   const listings = await getProducts(query, locale).catch(() => null);
-  const website = store.website ? safeWebsite(store.website) : null;
 
   const tabHref = (tab: ListingKind, page = 1) => {
     const params = new URLSearchParams();
@@ -137,7 +127,7 @@ export default async function StorePage({
                 {store.city ? (
                   <span className="inline-flex items-center gap-1">
                     <MapPin aria-hidden size={14} />
-                    {store.city}
+                    {placeLabel(store.city, store.department_name)}
                   </span>
                 ) : null}
                 <RatingSummary
@@ -145,17 +135,6 @@ export default async function StorePage({
                   count={store.rating_count}
                   emptyLabel={null}
                 />
-                {website ? (
-                  <a
-                    className="inline-flex items-center gap-1 font-medium text-accent-text hover:underline"
-                    href={website.href}
-                    rel="noopener noreferrer nofollow"
-                    target="_blank"
-                  >
-                    <Globe aria-hidden size={14} />
-                    {website.host}
-                  </a>
-                ) : null}
               </div>
             </div>
           </div>
@@ -173,6 +152,17 @@ export default async function StorePage({
           </p>
         ) : null}
       </section>
+
+      {/* The owner's public contacts and links (openspec seller-public-profile D6). */}
+      <div className="mt-6">
+        <SellerContactCard
+          city={store.city}
+          contacts={store.contacts}
+          departmentName={store.department_name}
+          links={store.links}
+          showWhatsapp={false}
+        />
+      </div>
 
       <nav
         aria-label={t("tabs")}

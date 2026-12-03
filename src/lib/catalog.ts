@@ -68,6 +68,30 @@ export type Seller = {
   rating_avg: string | null; // visible seller reviews, e.g. "4.5"; null if none
   rating_count: number;
   joined?: string;
+  // Always public (openspec seller-public-profile D3); "" when not set.
+  department: string;
+  department_name: string | null;
+  city: string;
+};
+
+// Seller profile pieces shared by the seller page and the store page.
+export type SellerLinks = Record<
+  "facebook" | "instagram" | "tiktok" | "youtube" | "website",
+  string | null
+>;
+
+/** Only what the viewer may see; null for anything hidden from them. */
+export type SellerContacts = {
+  phone: string | null;
+  whatsapp: string | null;
+  wa_link: string | null;
+  address: string | null;
+};
+
+/** The signed-in seller page: location, links and the members' view of contacts. */
+export type SellerDetail = Seller & {
+  links: SellerLinks;
+  contacts: SellerContacts;
 };
 
 export type Page<T> = {
@@ -196,7 +220,9 @@ export const getSellers = async (locale: string) =>
 // ---------- Browser (signed-in data, cookies + CSRF) ----------
 
 export const getSeller = async (id: string) =>
-  request<Seller>(`/api/sellers/${encodeURIComponent(id)}/`, { raw: true });
+  request<SellerDetail>(`/api/sellers/${encodeURIComponent(id)}/`, {
+    raw: true,
+  });
 
 export const getSellerProducts = async (sellerId: string, page = 1) =>
   toPage(

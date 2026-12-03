@@ -10,6 +10,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ServiceUnavailable } from "@/features/auth/service-unavailable";
+import { SellerContactCard } from "@/features/contact/seller-contact-card";
 import { StatusPage, statusLinkStyles } from "@/features/errors/status-page";
 import { ReviewsSection } from "@/features/reviews/reviews-section";
 import { RatingSummary } from "@/features/reviews/stars";
@@ -91,6 +92,13 @@ export function SellerProfilePage({ sellerId }: { sellerId: string }) {
           />
         </div>
       </section>
+
+      <SellerContactCard
+        city={profile.city}
+        contacts={profile.contacts}
+        departmentName={profile.department_name}
+        links={profile.links}
+      />
 
       {/* Seller reviews: about the seller (service, delivery), not a product. */}
       <section className="rounded-lg border border-line bg-surface p-6 shadow-sm">

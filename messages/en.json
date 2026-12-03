@@ -969,7 +969,13 @@
     "whatsappPlaceholder": "71234567",
     "whatsappHint": "Saved to your profile. The other person only sees it once accepted.",
     "whatsappInvalid": "Enter 8 to 15 digits, for example 71234567.",
-    "revealed": "{name}'s contact"
+    "revealed": "{name}'s contact",
+    "seller": {
+      "title": "Location and contact",
+      "empty": "This seller hasn't shared a location or contact details yet.",
+      "call": "Call {phone}",
+      "links": "Social media and website"
+    }
   },
   "inquiry": {
     "title": "Request a quote",

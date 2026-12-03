@@ -1,4 +1,11 @@
-import { cacheTags, type Page, serverGet, toPage } from "@/lib/catalog";
+import {
+  cacheTags,
+  type Page,
+  type SellerContacts,
+  type SellerLinks,
+  serverGet,
+  toPage,
+} from "@/lib/catalog";
 
 // Branded seller pages (openspec marketplace-sections D5). Public reads are
 // tagged; the API revalidates `stores` and `store:<slug>` on every change.
@@ -6,7 +13,8 @@ export type StoreCard = {
   slug: string;
   name: string;
   tagline: string;
-  city: string;
+  city: string; // from the owner's seller profile
+  department_name: string | null;
   logo: string | null;
   banner: string | null;
   product_count: number;
@@ -19,11 +27,13 @@ export type Store = StoreCard & {
   id: string;
   owner: string; // the seller's user id: lists their listings
   description: string;
-  whatsapp: string;
+  // The owner's public contacts and links (openspec seller-public-profile D6).
+  department: string;
+  whatsapp: string | null; // the public WhatsApp, else the public phone
   wa_link: string | null;
-  website: string;
-  status: "pending" | "active" | "rejected" | "suspended";
-  review_note: string;
+  website: string | null;
+  links: SellerLinks;
+  contacts: SellerContacts;
   created_at: string;
 };
 

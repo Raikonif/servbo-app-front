@@ -1,6 +1,7 @@
 import { BadgeCheck, MapPin, Store as StoreIcon } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { placeLabel } from "@/features/contact/seller-contact-card";
 import { RatingSummary } from "@/features/reviews/stars";
 import { Link } from "@/i18n/navigation";
 import { storeHref } from "@/lib/catalog";
@@ -52,7 +53,7 @@ export function StoreCard({ store }: { store: StoreCardData }) {
           {store.city ? (
             <span className="inline-flex items-center gap-1">
               <MapPin aria-hidden size={12} />
-              {store.city}
+              {placeLabel(store.city, store.department_name)}
             </span>
           ) : null}
           <span>
