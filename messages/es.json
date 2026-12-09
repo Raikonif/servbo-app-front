@@ -33,6 +33,7 @@
     "ALREADY_ACTIVE": "Ya eres vendedor.",
     "PAYMENT_PROVIDER_ERROR": "No pudimos generar el QR de pago en este momento. Inténtalo de nuevo en un minuto.",
     "PAYMENTS_DISABLED": "Los pagos con QR no están disponibles por ahora.",
+    "CREDITS_DISABLED": "Los códigos no están disponibles por ahora.",
     "NO_QR_AVAILABLE": "Todos los QR de pago están en uso. Inténtalo de nuevo en unos minutos.",
     "PROMO_INVALID": "Este código no es válido.",
     "PROMO_EXHAUSTED": "Este código ya se agotó.",
@@ -241,13 +242,15 @@
       "title": "Ya eres vendedor",
       "products": "Productos",
       "productsValue": "{published, plural, one {# publicado} other {# publicados}} · {drafts, plural, one {# borrador} other {# borradores}}",
-      "costs": "Publicar un producto cuesta {publish, plural, one {# crédito} other {# créditos}} y guardar cambios en un producto publicado cuesta {edit, plural, one {# crédito} other {# créditos}}. Los borradores son gratis. Los créditos gratis se gastan primero."
+      "costs": "Publicar un producto cuesta {publish, plural, one {# crédito} other {# créditos}} y guardar cambios en un producto publicado cuesta {edit, plural, one {# crédito} other {# créditos}}. Los borradores son gratis. Los créditos gratis se gastan primero.",
+      "publishFree": "Publicar y editar tus productos y servicios es gratis. Los borradores también."
     },
     "becomeSellerCard": {
       "title": "Empieza a vender gratis",
       "intro": "Abre tu tienda sin costo y recibe {count, plural, one {# crédito gratis} other {# créditos gratis}} cada {days} días.",
       "introDefault": "Abre tu tienda sin costo y recibe créditos gratis cada mes.",
       "introFree": "Abre tu tienda sin costo. Por ahora, publicar y editar tus productos y servicios también es gratis.",
+      "introCatalog": "Abre tu tienda sin costo. Publicar y editar tus productos y servicios también es gratis.",
       "paidWaiting": "{count, plural, one {Tu crédito pagado te estará esperando.} other {Tus # créditos pagados te estarán esperando.}}",
       "activating": "Activando…",
       "cta": "Hazte vendedor gratis"
@@ -340,6 +343,7 @@
     "intro": "Hacerte vendedor no cuesta nada. Cada {days} días recibes <b>{count, plural, one {# crédito gratis} other {# créditos gratis}}</b> para publicar y actualizar tus productos: se renuevan en cada ciclo y no se acumulan. Los créditos gratis siempre se gastan primero. Gestionas tus productos desde App Creator.",
     "introDefault": "Hacerte vendedor no cuesta nada. Cada mes recibes créditos gratis para publicar y actualizar tus productos: se renuevan en cada ciclo y no se acumulan. Los créditos gratis siempre se gastan primero. Gestionas tus productos desde App Creator.",
     "introFree": "Hacerte vendedor no cuesta nada y, por ahora, publicar y editar tus productos y servicios también es gratis. Gestionas tus publicaciones desde App Creator.",
+    "introCatalog": "Hacerte vendedor no cuesta nada y publicar es gratis: sube tus productos y servicios, edítalos cuando quieras y recibe a tus compradores. Gestionas tus publicaciones desde App Creator.",
     "introPacks": "Cuando necesites más, los paquetes de créditos añaden créditos pagados que no vencen y se suman.",
     "steps": {
       "free": "Hazte vendedor gratis: recibes {count, plural, one {# crédito gratis} other {# créditos gratis}} cada {days} días",
@@ -348,7 +352,9 @@
       "costsDefault": "Usa créditos para publicar y actualizar productos. Los borradores son gratis",
       "more": "¿Necesitas más? Compra un paquete de créditos con QR: los créditos pagados no vencen",
       "join": "Hazte vendedor gratis con un clic",
-      "publishFree": "Publica y edita tus productos y servicios sin costo por ahora"
+      "publishFree": "Publica y edita tus productos y servicios sin costo por ahora",
+      "publishCatalog": "Publica y edita tus productos y servicios gratis",
+      "manage": "Gestiona tus publicaciones desde App Creator"
     },
     "footnote": "Los paquetes de créditos se pagan solo con QR · recibes un comprobante de pago, aún sin factura.",
     "billingLink": "Ver créditos e historial de facturación",

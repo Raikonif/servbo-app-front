@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { RequireSession } from "@/features/auth/require-session";
 import { BecomeVendorPayPage } from "@/features/marketplace/become-vendor-pay-page";
 import { redirect } from "@/i18n/navigation";
-import { getServerFeatures } from "@/lib/features";
+import { creditPacksOnSale, getServerFeatures } from "@/lib/features";
 
 export async function generateMetadata({
   params,
@@ -26,10 +26,10 @@ export default async function BecomeVendorPayRoute({
 }: PageProps<"/[locale]/become-a-vendor/pay">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  // Payments switched off (or the API unreachable): there are no packs to
-  // pay, so the payment step does not exist.
+  // Payments or credits switched off (or the API unreachable): there are no
+  // packs to pay, so the payment step does not exist.
   await connection();
-  if (!(await getServerFeatures({ fresh: true })).payments) {
+  if (!creditPacksOnSale(await getServerFeatures({ fresh: true }))) {
     redirect({ href: "/become-a-vendor", locale });
   }
   return (

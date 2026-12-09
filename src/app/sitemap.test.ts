@@ -15,8 +15,9 @@ vi.mock("@/lib/catalog", async (original) => ({
     ],
   })),
 }));
-const features = vi.hoisted(() => ({ payments: true }));
-vi.mock("@/lib/features", () => ({
+const features = vi.hoisted(() => ({ payments: true, credits: true }));
+vi.mock("@/lib/features", async (original) => ({
+  ...(await original<typeof import("@/lib/features")>()),
   getServerFeatures: vi.fn(async () => ({ ...features })),
 }));
 vi.mock("@/lib/stores", () => ({
@@ -68,5 +69,14 @@ describe("sitemap", () => {
     features.payments = true;
     expect(urls).not.toContain("https://servbo.test/es/pricing");
     expect(urls).toContain("https://servbo.test/es/sellers");
+  });
+
+  it("leaves /pricing out while credits are switched off", async () => {
+    features.credits = false;
+    const urls = (await sitemap()).map((entry) => entry.url);
+    features.credits = true;
+    expect(urls).not.toContain("https://servbo.test/es/pricing");
+    expect(urls).not.toContain("https://servbo.test/en/pricing");
+    expect(urls).toContain("https://servbo.test/es/stores");
   });
 });

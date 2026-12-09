@@ -29,10 +29,13 @@ const state: SellerSubscriptionState = {
   last_purchase: null,
 };
 
-function renderPage(payments: boolean) {
+function renderPage(
+  { payments, credits }: { payments: boolean; credits: boolean },
+  subscription: SellerSubscriptionState = state,
+) {
   const client = new QueryClient();
-  client.setQueryData(featureKeys.all, { payments });
-  client.setQueryData(billingKeys.sellerSubscription, state);
+  client.setQueryData(featureKeys.all, { payments, credits });
+  client.setQueryData(billingKeys.sellerSubscription, subscription);
   client.setQueryData(billingKeys.creditPacks, [
     {
       id: "pack1",
@@ -55,16 +58,19 @@ function renderPage(payments: boolean) {
 afterEach(cleanup);
 
 describe("BecomeVendorPage", () => {
-  it("offers packs and promotion codes while payments are on", () => {
-    renderPage(true);
+  it("offers packs and promotion codes while payments and credits are on", () => {
+    renderPage({ payments: true, credits: true });
     expect(screen.getByRole("radio", { name: /Básico/ })).toBeTruthy();
     expect(
       screen.getByRole("button", { name: es.becomeSeller.promo.haveCode }),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: es.becomeSeller.billingLink }),
+    ).toBeTruthy();
   });
 
   it("keeps only free activation when payments are off", () => {
-    renderPage(false);
+    renderPage({ payments: false, credits: true });
     expect(screen.queryByRole("radio", { name: /Básico/ })).toBeNull();
     expect(
       screen.queryByRole("button", { name: es.becomeSeller.promo.haveCode }),
@@ -74,5 +80,42 @@ describe("BecomeVendorPage", () => {
     expect(
       screen.getByRole("button", { name: es.credits.becomeSellerCard.cta }),
     ).toBeTruthy();
+  });
+
+  it("sells free publishing, with no credit wording, when credits are off", () => {
+    // Payments on: credits alone switch the packs, codes and wallet off.
+    const { container } = renderPage({ payments: true, credits: false });
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: es.becomeSeller.promo.haveCode }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: es.becomeSeller.billingLink }),
+    ).toBeNull();
+    expect(screen.getByText(es.becomeSeller.introCatalog)).toBeTruthy();
+    expect(screen.getByText(es.becomeSeller.steps.publishCatalog)).toBeTruthy();
+    expect(
+      screen.getByText(es.credits.becomeSellerCard.introCatalog),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: es.credits.becomeSellerCard.cta }),
+    ).toBeTruthy();
+    expect(container.textContent).not.toMatch(/cr[eé]dito|paquete|QR/i);
+  });
+
+  it("shows a seller no wallet or credit history when credits are off", () => {
+    const { container } = renderPage(
+      { payments: true, credits: false },
+      {
+        ...state,
+        is_seller: true,
+        credits: { free: 4, free_resets_at: null, paid: 3, total: 7 },
+        products: { published: 2, drafts: 1 },
+      },
+    );
+    expect(screen.getByText(es.credits.sellerCard.title)).toBeTruthy();
+    expect(screen.getByText(es.credits.sellerCard.publishFree)).toBeTruthy();
+    expect(screen.queryByText(es.credits.history)).toBeNull();
+    expect(container.textContent).not.toMatch(/cr[eé]dito|paquete/i);
   });
 });

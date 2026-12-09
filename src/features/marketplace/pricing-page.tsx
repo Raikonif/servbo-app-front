@@ -3,7 +3,7 @@
 import { ArrowRight, Check, Rocket, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCreditPacks, useSellerSubscription } from "@/hooks/use-billing";
-import { usePaymentsEnabled } from "@/hooks/use-features";
+import { useCreditPacksOnSale } from "@/hooks/use-features";
 import { useSession } from "@/hooks/use-session";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -24,21 +24,23 @@ const INCLUDED = [
   "paidCredits",
 ] as const;
 
-// Payments switched off: publishing costs no credits, so no credit wording.
+// Packs off the market: publishing costs no credits, so no credit wording.
 const INCLUDED_FREE = ["account", "publishFree", "messages"] as const;
 
 export function PricingPage() {
   const t = useTranslations("pricing");
   const tc = useTranslations("credits");
-  // Payments switched off: no packs, no buy buttons and no credit costs
-  // (publishing is free meanwhile); becoming a seller still works.
-  const paymentsEnabled = usePaymentsEnabled();
+  // Packs off the market (payments or credits switched off): no packs, no
+  // buy buttons and no credit costs (publishing is free); becoming a seller
+  // still works. The route itself redirects away then, so this only covers a
+  // switch flipped while the page is open.
+  const packsOnSale = useCreditPacksOnSale();
   const {
     data: packs,
     isPending,
     isError,
     refetch,
-  } = useCreditPacks({ enabled: paymentsEnabled });
+  } = useCreditPacks({ enabled: packsOnSale });
   const session = useSession().data;
   const signedIn = Boolean(session?.authenticated);
   const isSeller = Boolean(session?.user?.is_seller);
@@ -60,7 +62,7 @@ export function PricingPage() {
               {t("title")}
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
-              {!paymentsEnabled
+              {!packsOnSale
                 ? t("introFree")
                 : pricing
                   ? t("intro", {
@@ -70,7 +72,7 @@ export function PricingPage() {
                       edit: pricing.edit_cost,
                     })
                   : t("introDefault", { days: 30 })}
-              {paymentsEnabled ? ` ${t("introPacks")}` : null}
+              {packsOnSale ? ` ${t("introPacks")}` : null}
             </p>
             {/* Becoming a seller never needs a pack, so this works with no packs at all. */}
             <div className="mt-6 sm:w-72">
@@ -99,7 +101,7 @@ export function PricingPage() {
               {t("includedTitle")}
             </div>
             <ul className="mt-4 space-y-3 text-sm text-muted">
-              {(paymentsEnabled ? INCLUDED : INCLUDED_FREE).map((item) => (
+              {(packsOnSale ? INCLUDED : INCLUDED_FREE).map((item) => (
                 <li className="flex gap-2" key={item}>
                   <Check
                     className="mt-0.5 shrink-0 text-accent-text"
@@ -112,7 +114,7 @@ export function PricingPage() {
           </aside>
         </section>
 
-        {paymentsEnabled ? (
+        {packsOnSale ? (
           <section className="mt-8">
             {isPending ? (
               <div className="grid gap-4 md:grid-cols-3">

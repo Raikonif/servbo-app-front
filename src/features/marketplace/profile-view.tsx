@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { buttonStyles, Field, FormAlert } from "@/features/auth/form-controls";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 import { useUpdateProfile } from "@/hooks/use-catalog";
+import { useCreditsEnabled } from "@/hooks/use-features";
 import { displayName, useSession } from "@/hooks/use-session";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -42,6 +43,8 @@ function Profile({ user }: { user: SessionUser }) {
   const [saved, setSaved] = useState(false);
   const [invalidWhatsapp, setInvalidWhatsapp] = useState(false);
   const mutation = useUpdateProfile(user.id);
+  // Billing is credits and pack receipts: no link while credits are off.
+  const creditsEnabled = useCreditsEnabled();
 
   const update = (field: keyof typeof form) => (value: string) => {
     setSaved(false);
@@ -187,9 +190,14 @@ function Profile({ user }: { user: SessionUser }) {
       <SignInMethods user={user} />
 
       <section className="flex flex-wrap gap-2">
-        <Link className={`${buttonStyles.secondary} sm:w-auto`} href="/billing">
-          {t("billing")}
-        </Link>
+        {creditsEnabled ? (
+          <Link
+            className={`${buttonStyles.secondary} sm:w-auto`}
+            href="/billing"
+          >
+            {t("billing")}
+          </Link>
+        ) : null}
         {user.is_seller ? (
           <a className={`${buttonStyles.primary} sm:w-auto`} href={CREATOR_URL}>
             {t("openCreator")}

@@ -3,7 +3,7 @@
 import { ArrowRight, BadgeCheck, Coins, Rocket, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActivateSeller } from "@/hooks/use-billing";
-import { usePaymentsEnabled } from "@/hooks/use-features";
+import { useCreditPacksOnSale, useCreditsEnabled } from "@/hooks/use-features";
 import { useFormat } from "@/i18n/format";
 import {
   CREATOR_URL,
@@ -48,7 +48,9 @@ const row =
   "flex items-center justify-between gap-3 rounded-lg border border-line p-3";
 
 // A seller's credits (openspec seller-free-credits): the free ones with
-// their reset date, the paid ones, and the way to the creator app.
+// their reset date, the paid ones, and the way to the creator app. With
+// credits switched off (openspec free-publishing-bob) it is just the seller
+// card: products, "publishing is free" and the creator app, no credit words.
 export function SellerCreditsCard({
   state,
   title,
@@ -58,8 +60,10 @@ export function SellerCreditsCard({
 }) {
   const t = useTranslations("credits");
   const format = useFormat();
-  // Payments switched off: publishing costs no credits, so no balances.
-  const paymentsEnabled = usePaymentsEnabled();
+  // Packs off the market (payments or credits switched off): publishing
+  // costs no credits, so no balances.
+  const packsOnSale = useCreditPacksOnSale();
+  const creditsEnabled = useCreditsEnabled();
   const { credits, pricing, products } = state;
   return (
     <section className={card}>
@@ -70,7 +74,7 @@ export function SellerCreditsCard({
         {title ?? t("sellerCard.title")}
       </h2>
       <dl className="mt-4 space-y-2 text-sm">
-        {paymentsEnabled ? (
+        {packsOnSale ? (
           <>
             <div className={row}>
               <dt className="text-muted">{t("free")}</dt>
@@ -111,8 +115,10 @@ export function SellerCreditsCard({
           </dd>
         </div>
       </dl>
-      {!paymentsEnabled ? (
-        <p className="mt-4 text-sm leading-6 text-muted">{t("freeForNow")}</p>
+      {!packsOnSale ? (
+        <p className="mt-4 text-sm leading-6 text-muted">
+          {creditsEnabled ? t("freeForNow") : t("sellerCard.publishFree")}
+        </p>
       ) : pricing ? (
         <p className="mt-4 text-sm leading-6 text-muted">
           {t("sellerCard.costs", {
@@ -126,9 +132,11 @@ export function SellerCreditsCard({
           {t("openCreator")}
           <ArrowRight size={17} />
         </a>
-        <a className={secondaryButton} href={CREATOR_BILLING_URL}>
-          {t("history")}
-        </a>
+        {creditsEnabled ? (
+          <a className={secondaryButton} href={CREATOR_BILLING_URL}>
+            {t("history")}
+          </a>
+        ) : null}
       </div>
     </section>
   );
@@ -145,7 +153,8 @@ export function BecomeSellerCard({
 }) {
   const t = useTranslations("credits.becomeSellerCard");
   const activate = useActivateSeller();
-  const paymentsEnabled = usePaymentsEnabled();
+  const packsOnSale = useCreditPacksOnSale();
+  const creditsEnabled = useCreditsEnabled();
   const { pricing, credits } = state;
   return (
     <section className={card}>
@@ -156,15 +165,17 @@ export function BecomeSellerCard({
         {title ?? t("title")}
       </h2>
       <p className="mt-2 text-sm leading-6 text-muted">
-        {!paymentsEnabled
-          ? t("introFree")
-          : pricing
-            ? t("intro", {
-                count: pricing.free_credits,
-                days: pricing.period_days,
-              })
-            : t("introDefault")}
-        {paymentsEnabled && credits.paid > 0
+        {!creditsEnabled
+          ? t("introCatalog")
+          : !packsOnSale
+            ? t("introFree")
+            : pricing
+              ? t("intro", {
+                  count: pricing.free_credits,
+                  days: pricing.period_days,
+                })
+              : t("introDefault")}
+        {packsOnSale && credits.paid > 0
           ? ` ${t("paidWaiting", { count: credits.paid })}`
           : ""}
       </p>

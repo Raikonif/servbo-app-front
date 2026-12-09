@@ -3,19 +3,28 @@ import { serverApiUrl } from "@/lib/catalog";
 
 // Backend kill switches (GET /api/features/, public). With `payments` off the
 // API sells no credit packs and orders take cash only, so every payment
-// surface is hidden, not just disabled. Becoming a seller, the free credits,
-// bonus codes and cash orders keep working.
-export type Features = { payments: boolean };
+// surface is hidden, not just disabled. With `credits` off (the production
+// default, openspec free-publishing-bob) publishing and editing are free and
+// the API lists no packs and refuses promotion codes, so every credit surface
+// (wallets, packs, prices, codes, /billing, /pricing) is hidden too. Becoming
+// a seller and cash orders keep working with both off.
+export type Features = { payments: boolean; credits: boolean };
 
-// A missing or failed answer hides payments: showing a QR or a pack that the
-// API then rejects is worse than hiding one that works.
-export const FEATURES_OFF: Features = { payments: false };
+// A missing or failed answer hides payments and credits: showing a QR or a
+// pack that the API then rejects is worse than hiding one that works.
+export const FEATURES_OFF: Features = { payments: false, credits: false };
 
 export const featureKeys = { all: ["features"] as const };
 
 const toFeatures = (data: Partial<Features> | null | undefined): Features => ({
   payments: data?.payments === true,
+  credits: data?.credits === true,
 });
+
+// Packs are bought with money and pay for credits: both switches must be on
+// (same rule as the API's `credit_packs_on_sale`).
+export const creditPacksOnSale = (features: Features) =>
+  features.payments && features.credits;
 
 const FEATURES_PATH = "/api/features/";
 

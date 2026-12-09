@@ -21,9 +21,9 @@ const state: SellerSubscriptionState = {
   last_purchase: null,
 };
 
-function renderWith(payments: boolean, ui: React.ReactNode) {
+function renderWith(payments: boolean, ui: React.ReactNode, credits = true) {
   const client = new QueryClient();
-  client.setQueryData(featureKeys.all, { payments });
+  client.setQueryData(featureKeys.all, { payments, credits });
   return render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="es" messages={es}>
@@ -63,5 +63,30 @@ describe("seller credit cards", () => {
     expect(
       screen.getByRole("button", { name: es.credits.becomeSellerCard.cta }),
     ).toBeTruthy();
+  });
+
+  it("drop balances, credit history and credit words when credits are off", () => {
+    const { container } = renderWith(
+      true,
+      <SellerCreditsCard state={state} />,
+      false,
+    );
+    expect(screen.queryByText(es.credits.free)).toBeNull();
+    expect(screen.queryByText(es.credits.history)).toBeNull();
+    expect(screen.getByText(es.credits.sellerCard.publishFree)).toBeTruthy();
+    expect(screen.getByText(es.credits.openCreator)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/cr[eé]dito/i);
+  });
+
+  it("offer free activation with no credit words when credits are off", () => {
+    const { container } = renderWith(
+      true,
+      <BecomeSellerCard state={{ ...state, is_seller: false }} />,
+      false,
+    );
+    expect(
+      screen.getByText(es.credits.becomeSellerCard.introCatalog),
+    ).toBeTruthy();
+    expect(container.textContent).not.toMatch(/cr[eé]dito/i);
   });
 });

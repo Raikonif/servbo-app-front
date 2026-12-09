@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { useCreditsEnabled } from "@/hooks/use-features";
 import { displayName, useSession, useSetSession } from "@/hooks/use-session";
 import { Link, usePathname } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth/client";
@@ -40,6 +41,8 @@ export function UserMenu() {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  // Billing is credits and pack receipts: gone while credits are off.
+  const creditsEnabled = useCreditsEnabled();
 
   // Close on navigation.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs on path change only
@@ -120,7 +123,9 @@ export function UserMenu() {
     { href: "/activity", label: t("activity"), icon: Activity },
     { href: "/orders", label: t("orders"), icon: Package },
     { href: "/profile", label: t("profile"), icon: UserRound },
-    { href: "/billing", label: t("billing"), icon: CreditCard },
+    ...(creditsEnabled
+      ? [{ href: "/billing", label: t("billing"), icon: CreditCard }]
+      : []),
     user.is_seller
       ? {
           href: CREATOR_URL,

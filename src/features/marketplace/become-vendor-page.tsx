@@ -20,7 +20,7 @@ import {
   useSellerSubscription,
   useShowBillingState,
 } from "@/hooks/use-billing";
-import { usePaymentsEnabled } from "@/hooks/use-features";
+import { useCreditPacksOnSale, useCreditsEnabled } from "@/hooks/use-features";
 import { useNow } from "@/hooks/use-now";
 import { useFormat } from "@/i18n/format";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -48,16 +48,25 @@ import {
 const isBonus = (promo: PromotionCheck | null) =>
   promo?.kind === "bonus_credits";
 
+// Switched off since the page loaded: refetch the switches so the packs and
+// codes disappear.
+const SWITCHED_OFF = new Set(["PAYMENTS_DISABLED", "CREDITS_DISABLED"]);
+const isSwitchedOff = (error: unknown) =>
+  error instanceof AuthError && SWITCHED_OFF.has(error.code);
+
 export function BecomeVendorPage() {
   const t = useTranslations("becomeSeller");
   const tc = useTranslations("credits");
   const router = useRouter();
   const queryClient = useQueryClient();
   const subscription = useSellerSubscription();
-  // Payments switched off: no packs, no pending QR and no codes (publishing
-  // is free meanwhile); becoming a seller still works.
-  const paymentsEnabled = usePaymentsEnabled();
-  const packs = useCreditPacks({ enabled: paymentsEnabled });
+  // Packs off the market (payments or credits switched off): no packs, no
+  // pending QR and no codes (publishing is free); becoming a seller still
+  // works. Credits off (openspec free-publishing-bob) also drops every credit
+  // word and the billing link: the page sells "publishing is free".
+  const packsOnSale = useCreditPacksOnSale();
+  const creditsEnabled = useCreditsEnabled();
+  const packs = useCreditPacks({ enabled: packsOnSale });
   const showState = useShowBillingState();
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
   // A checked promotion code (openspec subscription-promotions): a bonus code
@@ -65,6 +74,8 @@ export function BecomeVendorPage() {
   const [promo, setPromo] = useState<PromotionCheck | null>(null);
   // Credits of the bonus code just claimed, for the confirmation line.
   const [claimed, setClaimed] = useState<number | null>(null);
+  const refreshFeatures = () =>
+    void queryClient.invalidateQueries({ queryKey: featureKeys.all });
   // Choosing a pack moves to the payment step; a 100% code adds the credits
   // at once and the step shows them.
   const pay = useMutation({
@@ -78,11 +89,8 @@ export function BecomeVendorPage() {
       const id = next.pending_payment?.id ?? next.last_purchase?.id;
       if (id) router.push(payHref(id));
     },
-    // Switched off since the page loaded: hide the packs.
     onError: (error) => {
-      if (error instanceof AuthError && error.code === "PAYMENTS_DISABLED") {
-        void queryClient.invalidateQueries({ queryKey: featureKeys.all });
-      }
+      if (isSwitchedOff(error)) refreshFeatures();
     },
   });
   const redeem = useRedeemPromotion();
@@ -107,6 +115,9 @@ export function BecomeVendorPage() {
               setClaimed(promo.bonus_credits ?? null);
               setPromo(null);
             },
+            onError: (error) => {
+              if (isSwitchedOff(error)) refreshFeatures();
+            },
           })
         }
         onDismiss={() => {
@@ -118,6 +129,7 @@ export function BecomeVendorPage() {
     ) : (
       <PromoCodeField
         applied={promo}
+        onSwitchedOff={refreshFeatures}
         onApplied={(result) => {
           pay.reset();
           redeem.reset();
@@ -164,7 +176,7 @@ export function BecomeVendorPage() {
   } else {
     content = (
       <>
-        {pending && paymentsEnabled ? (
+        {pending && packsOnSale ? (
           <ContinuePaymentCard
             busy={cancel.isPending}
             error={cancel.error?.message ?? null}
@@ -172,7 +184,7 @@ export function BecomeVendorPage() {
             payment={pending}
           />
         ) : null}
-        {claimed ? (
+        {claimed && creditsEnabled ? (
           <p
             className="flex items-center gap-2 rounded-lg border border-accent/40 bg-accent-soft p-3 text-sm font-medium text-accent-text"
             role="status"
@@ -186,28 +198,30 @@ export function BecomeVendorPage() {
         ) : (
           <BecomeSellerCard state={state} />
         )}
-        {/* Payments off: no packs and no codes (publishing is free). */}
-        {paymentsEnabled ? buyPacks : null}
+        {/* Packs off the market: no packs and no codes (publishing is free). */}
+        {packsOnSale ? buyPacks : null}
       </>
     );
   }
 
-  // Payments off: publishing is free, so no credit steps at all.
-  const steps = !paymentsEnabled
-    ? [t("steps.join"), t("steps.publishFree")]
-    : pricing
-      ? [
-          t("steps.free", {
-            count: pricing.free_credits,
-            days: pricing.period_days,
-          }),
-          t("steps.costs", {
-            publish: pricing.publish_cost,
-            edit: pricing.edit_cost,
-          }),
-        ]
-      : [t("steps.freeDefault"), t("steps.costsDefault")];
-  if (paymentsEnabled) steps.push(t("steps.more"));
+  // Packs off the market: publishing is free, so no credit steps at all.
+  const steps = !creditsEnabled
+    ? [t("steps.join"), t("steps.publishCatalog"), t("steps.manage")]
+    : !packsOnSale
+      ? [t("steps.join"), t("steps.publishFree")]
+      : pricing
+        ? [
+            t("steps.free", {
+              count: pricing.free_credits,
+              days: pricing.period_days,
+            }),
+            t("steps.costs", {
+              publish: pricing.publish_cost,
+              edit: pricing.edit_cost,
+            }),
+          ]
+        : [t("steps.freeDefault"), t("steps.costsDefault")];
+  if (packsOnSale) steps.push(t("steps.more"));
 
   return (
     <main>
@@ -221,18 +235,20 @@ export function BecomeVendorPage() {
             {t("title")}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
-            {!paymentsEnabled
-              ? t("introFree")
-              : pricing
-                ? t.rich("intro", {
-                    count: pricing.free_credits,
-                    days: pricing.period_days,
-                    b: (chunks) => (
-                      <span className="font-medium text-fg">{chunks}</span>
-                    ),
-                  })
-                : t("introDefault")}
-            {paymentsEnabled ? ` ${t("introPacks")}` : null}
+            {!creditsEnabled
+              ? t("introCatalog")
+              : !packsOnSale
+                ? t("introFree")
+                : pricing
+                  ? t.rich("intro", {
+                      count: pricing.free_credits,
+                      days: pricing.period_days,
+                      b: (chunks) => (
+                        <span className="font-medium text-fg">{chunks}</span>
+                      ),
+                    })
+                  : t("introDefault")}
+            {packsOnSale ? ` ${t("introPacks")}` : null}
           </p>
           <ol className="mt-8 space-y-3 text-sm text-muted">
             {steps.map((step, index) => (
@@ -244,15 +260,18 @@ export function BecomeVendorPage() {
               </li>
             ))}
           </ol>
-          {paymentsEnabled ? (
+          {packsOnSale ? (
             <p className="mt-6 text-xs text-muted">{t("footnote")}</p>
           ) : null}
-          <Link
-            className="mt-4 inline-flex text-sm font-medium text-accent-text hover:text-accent-text"
-            href="/billing"
-          >
-            {t("billingLink")}
-          </Link>
+          {/* /billing redirects away while credits are switched off. */}
+          {creditsEnabled ? (
+            <Link
+              className="mt-4 inline-flex text-sm font-medium text-accent-text hover:text-accent-text"
+              href="/billing"
+            >
+              {t("billingLink")}
+            </Link>
+          ) : null}
         </div>
         <div className="space-y-6">{content}</div>
       </section>
@@ -485,9 +504,11 @@ function ContinuePaymentCard({
 function PromoCodeField({
   applied,
   onApplied,
+  onSwitchedOff,
 }: {
   applied: PromotionCheck | null;
   onApplied: (promo: PromotionCheck | null) => void;
+  onSwitchedOff: () => void;
 }) {
   const t = useTranslations("becomeSeller.promo");
   const [open, setOpen] = useState(false);
@@ -496,6 +517,9 @@ function PromoCodeField({
     mutationFn: checkPromotion,
     onSuccess: (result) => {
       if (result) onApplied(result);
+    },
+    onError: (error) => {
+      if (isSwitchedOff(error)) onSwitchedOff();
     },
   });
 

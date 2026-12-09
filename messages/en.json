@@ -33,6 +33,7 @@
     "ALREADY_ACTIVE": "You're already a seller.",
     "PAYMENT_PROVIDER_ERROR": "We couldn't create the payment QR right now. Try again in a minute.",
     "PAYMENTS_DISABLED": "QR payments aren't available right now.",
+    "CREDITS_DISABLED": "Codes aren't available right now.",
     "NO_QR_AVAILABLE": "All payment QRs are in use right now. Try again in a few minutes.",
     "PROMO_INVALID": "This code is not valid.",
     "PROMO_EXHAUSTED": "This code has been used up.",
@@ -241,13 +242,15 @@
       "title": "You're a seller",
       "products": "Products",
       "productsValue": "{published, plural, one {# published} other {# published}} · {drafts, plural, one {# draft} other {# drafts}}",
-      "costs": "Publishing a product costs {publish, plural, one {# credit} other {# credits}} and saving changes to a published product costs {edit, plural, one {# credit} other {# credits}}. Drafts are free. Free credits are spent first."
+      "costs": "Publishing a product costs {publish, plural, one {# credit} other {# credits}} and saving changes to a published product costs {edit, plural, one {# credit} other {# credits}}. Drafts are free. Free credits are spent first.",
+      "publishFree": "Publishing and editing your products and services is free. Drafts too."
     },
     "becomeSellerCard": {
       "title": "Start selling for free",
       "intro": "Open your store at no cost and get {count, plural, one {# free credit} other {# free credits}} every {days} days.",
       "introDefault": "Open your store at no cost and get free credits every month.",
       "introFree": "Open your store at no cost. For now, publishing and editing your products and services is free too.",
+      "introCatalog": "Open your store at no cost. Publishing and editing your products and services is free too.",
       "paidWaiting": "{count, plural, one {Your # paid credit will be waiting for you.} other {Your # paid credits will be waiting for you.}}",
       "activating": "Activating…",
       "cta": "Become a seller for free"
@@ -340,6 +343,7 @@
     "intro": "Becoming a seller costs nothing. Every {days} days you get <b>{count, plural, one {# free credit} other {# free credits}}</b> to publish and update your products: they reset each cycle and don't carry over. Free credits are always spent first. You manage your products from the creator app.",
     "introDefault": "Becoming a seller costs nothing. Every month you get free credits to publish and update your products: they reset each cycle and don't carry over. Free credits are always spent first. You manage your products from the creator app.",
     "introFree": "Becoming a seller costs nothing and, for now, publishing and editing your products and services is free too. You manage your listings from the creator app.",
+    "introCatalog": "Becoming a seller costs nothing and publishing is free: list your products and services, edit them whenever you want and reach your buyers. You manage your listings from the creator app.",
     "introPacks": "When you need more, credit packs add paid credits that never expire and add up.",
     "steps": {
       "free": "Become a seller for free: you get {count, plural, one {# free credit} other {# free credits}} every {days} days",
@@ -348,7 +352,9 @@
       "costsDefault": "Spend credits to publish and update products. Drafts are free",
       "more": "Need more? Buy a credit pack by QR: paid credits never expire",
       "join": "Become a seller for free in one click",
-      "publishFree": "Publish and edit your products and services at no cost for now"
+      "publishFree": "Publish and edit your products and services at no cost for now",
+      "publishCatalog": "Publish and edit your products and services for free",
+      "manage": "Manage your listings from the creator app"
     },
     "footnote": "Credit packs are paid by QR only · you get a payment receipt, no tax invoice (factura) yet.",
     "billingLink": "View credits and billing history",
