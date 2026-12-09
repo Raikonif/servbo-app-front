@@ -26,7 +26,52 @@ export type OrderSummary = {
   payment_method: PaymentMethod;
   delivery_method: DeliveryMethod;
   has_receipt: boolean;
+  dispute: DisputeSummary | null;
   created_at: string;
+};
+
+// Order disputes (openspec order-disputes-and-delivery-proof): ServBo mediates,
+// it never moves money.
+export type DisputeReason =
+  | "not_received"
+  | "not_as_described"
+  | "damaged"
+  | "wrong_item"
+  | "other";
+export type DisputeStatus = "open" | "closed" | "withdrawn";
+export const DISPUTE_REASONS: DisputeReason[] = [
+  "not_received",
+  "not_as_described",
+  "damaged",
+  "wrong_item",
+  "other",
+];
+export const DISPUTE_MAX_PHOTOS = 4;
+export const DISPUTE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+export type DisputeSummary = {
+  id: string;
+  status: DisputeStatus;
+  reason: DisputeReason;
+  opened_at: string;
+};
+
+export type DisputeMessage = {
+  id: number;
+  author_role: "buyer" | "seller" | "staff";
+  author_name: string | null; // null for staff: they speak as ServBo
+  body: string;
+  photos: string[];
+  created_at: string;
+};
+
+export type Dispute = DisputeSummary & {
+  order: { id: string; code: string; status: OrderStatus };
+  last_message_at: string;
+  closed_at: string | null;
+  closed_by_role: "staff" | "buyer" | null;
+  resolution_note: string;
+  messages: DisputeMessage[];
 };
 
 export type OrderDetail = OrderSummary & {
@@ -50,7 +95,8 @@ export type OrderDetail = OrderSummary & {
   shipped_at: string | null;
   ready_at: string | null;
   delivered_at: string | null;
-  delivered_by: "buyer" | "system" | ""; // system: auto-delivered after 7 days
+  // system: auto-delivered after 7 days; code: the seller entered the buyer's code
+  delivered_by: "buyer" | "system" | "code" | "";
   fulfilment_note: string; // from the seller: courier, tracking, when to come
   expires_at: string | null; // unpaid QR orders without a receipt only
   buyer_can_cancel: boolean;
@@ -58,6 +104,10 @@ export type OrderDetail = OrderSummary & {
   cancelled_by: "buyer" | "seller" | "system" | ""; // system: payment expired
   cancel_reason: string;
   updated_at: string;
+  // Only while confirmed, shipped or ready: give it to the seller on receipt.
+  delivery_code: string | null;
+  can_dispute: boolean;
+  dispute_deadline: string | null; // delivered orders: until when a problem can be reported
 };
 
 export type DeliveryDetails = {
@@ -106,6 +156,7 @@ export const orderKeys = {
   all: ["orders"] as const,
   list: (page: number) => ["orders", "list", page] as const,
   detail: (id: string) => ["orders", "detail", id] as const,
+  dispute: (id: string) => ["orders", "dispute", id] as const,
   lastDelivery: ["orders", "last-delivery"] as const,
 };
 
@@ -181,3 +232,48 @@ export const orderHref = (id: string) => `/orders/${encodeURIComponent(id)}`;
 
 // Status, payment and delivery labels live in messages (orders.status.*,
 // orders.payment.*, orders.delivery.*).
+
+// ---------- Disputes ----------
+
+const disputeUrl = (id: string) =>
+  `/api/orders/${encodeURIComponent(id)}/dispute/`;
+
+export const getDispute = (orderId: string) =>
+  request<Dispute>(disputeUrl(orderId), { raw: true });
+
+function withPhotos(fields: Record<string, string>, photos: File[]) {
+  const body = new FormData();
+  for (const [key, value] of Object.entries(fields)) body.append(key, value);
+  for (const photo of photos) body.append("photos", photo);
+  return body;
+}
+
+export const openDispute = (
+  orderId: string,
+  reason: DisputeReason,
+  description: string,
+  photos: File[],
+) =>
+  request<Dispute>(disputeUrl(orderId), {
+    method: "POST",
+    body: withPhotos({ reason, description }, photos),
+    raw: true,
+  });
+
+export const postDisputeMessage = (
+  orderId: string,
+  text: string,
+  photos: File[],
+) =>
+  request<Dispute>(`${disputeUrl(orderId)}messages/`, {
+    method: "POST",
+    body: withPhotos({ body: text }, photos),
+    raw: true,
+  });
+
+export const withdrawDispute = (orderId: string, note: string) =>
+  request<Dispute>(`${disputeUrl(orderId)}withdraw/`, {
+    method: "POST",
+    body: { note },
+    raw: true,
+  });

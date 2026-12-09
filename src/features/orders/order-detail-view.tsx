@@ -25,6 +25,7 @@ import {
   uploadReceipt,
 } from "@/lib/orders";
 import { StatusBadge } from "./order-badges";
+import { DeliveryCode, OrderDispute } from "./order-dispute";
 
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 
@@ -157,9 +158,13 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
               {" "}
               {t("detail.autoDelivered", { pickup: pickup ? "yes" : "no" })}
             </span>
+          ) : order.delivered_by === "code" ? (
+            <span className="text-muted"> {t("detail.deliveredWithCode")}</span>
           ) : null}
         </div>
       ) : null}
+
+      {order.delivery_code ? <DeliveryCode code={order.delivery_code} /> : null}
 
       {order.fulfilment_note ? (
         <div className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm">
@@ -248,6 +253,12 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
       {order.status === "shipped" || order.status === "ready_for_pickup" ? (
         <ConfirmReceived onUpdated={update} orderId={order.id} />
       ) : null}
+      <OrderDispute
+        onChanged={() =>
+          void queryClient.invalidateQueries({ queryKey: orderKeys.all })
+        }
+        order={order}
+      />
       {order.buyer_can_cancel ? (
         <CancelOrder onUpdated={update} orderId={order.id} />
       ) : null}
