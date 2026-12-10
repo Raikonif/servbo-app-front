@@ -56,7 +56,11 @@
     "NOT_PURCHASABLE": "Services can't be added to the cart: request a quote instead.",
     "NOT_SELLER": "Only sellers can do this.",
     "STORE_EXISTS": "You already have a store.",
-    "STORE_SUSPENDED": "This store is suspended."
+    "STORE_SUSPENDED": "This store is suspended.",
+    "DISPUTE_NOT_ALLOWED": "A problem can't be reported on this order now.",
+    "DISPUTE_EXISTS": "This order already has a report.",
+    "DISPUTE_CLOSED": "This report is closed and can't take more messages.",
+    "NO_DISPUTE": "This order has no report."
   },
   "fieldLabels": {
     "email": "Email",
@@ -689,7 +693,8 @@
       "each": "{price} each",
       "total": "Total (shipping agreed with the seller)",
       "payment": "Payment",
-      "yourNote": "Your note"
+      "yourNote": "Your note",
+      "deliveredWithCode": "Confirmed with your delivery code."
     },
     "qr": {
       "alt": "Payment QR of {seller}",
@@ -730,6 +735,56 @@
       "confirm": "Yes, cancel",
       "keep": "Keep it",
       "button": "Cancel order"
+    },
+    "code": {
+      "title": "Your delivery code",
+      "hint": "Give it to the seller or the courier only when you have the order in your hands: with it they mark it as delivered."
+    },
+    "disputeBadge": "Problem reported",
+    "dispute": {
+      "title": "Problem with this order",
+      "report": "Report a problem",
+      "deadline": "Something wrong with your order? You can report a problem until {date}.",
+      "inTransit": "Hasn't arrived or something is wrong? Report it and talk it through with the seller here.",
+      "mediation": "ServBo mediates between you and the seller and keeps the conversation on record. We don't hold or refund money.",
+      "reason": "What happened?",
+      "reasons": {
+        "not_received": "It didn't arrive",
+        "not_as_described": "Not as described",
+        "damaged": "It arrived damaged",
+        "wrong_item": "Wrong item",
+        "other": "Something else"
+      },
+      "description": "Tell us what happened",
+      "descriptionHint": "At least {min} characters.",
+      "photos": "Photos (up to {max})",
+      "addPhotos": "Add photos",
+      "removePhoto": "Remove photo",
+      "photoAlt": "Photo attached to the report",
+      "tooManyPhotos": "You can attach up to {max} photos.",
+      "photoTooLarge": "Each photo must be 5 MB or smaller.",
+      "submit": "Send report",
+      "cancel": "Cancel",
+      "status": {
+        "open": "Open",
+        "closed": "Closed",
+        "withdrawn": "Solved"
+      },
+      "openedOn": "Reported on {date} · {reason}",
+      "author": {
+        "buyer": "You",
+        "seller": "{name} (seller)",
+        "staff": "ServBo support"
+      },
+      "reply": "Write a message",
+      "send": "Send",
+      "withdraw": "The problem is solved",
+      "withdrawQuestion": "Mark the problem as solved and close the report?",
+      "withdrawNote": "Optional: how was it solved?",
+      "withdrawConfirm": "Yes, close it",
+      "keep": "Keep it open",
+      "closedNote": "ServBo support closed this report: {note}",
+      "withdrawnNote": "You marked the problem as solved."
     }
   },
   "reviews": {

@@ -89,6 +89,11 @@ export function OrdersView() {
                     {order.code}
                   </span>
                   <StatusBadge status={order.status} />
+                  {order.dispute?.status === "open" ? (
+                    <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
+                      {t("disputeBadge")}
+                    </span>
+                  ) : null}
                   <span className="ml-auto font-semibold tabular-nums">
                     {format.price(order.total, order.currency)}
                   </span>

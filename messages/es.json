@@ -56,7 +56,11 @@
     "NOT_PURCHASABLE": "Los servicios no se agregan al carrito: pide una cotización.",
     "NOT_SELLER": "Esta acción es solo para vendedores.",
     "STORE_EXISTS": "Ya tienes una tienda.",
-    "STORE_SUSPENDED": "Esta tienda está suspendida."
+    "STORE_SUSPENDED": "Esta tienda está suspendida.",
+    "DISPUTE_NOT_ALLOWED": "Ahora no se puede reportar un problema en este pedido.",
+    "DISPUTE_EXISTS": "Este pedido ya tiene un reporte.",
+    "DISPUTE_CLOSED": "Este reporte está cerrado y no recibe más mensajes.",
+    "NO_DISPUTE": "Este pedido no tiene reporte."
   },
   "fieldLabels": {
     "email": "Correo",
@@ -689,7 +693,8 @@
       "each": "{price} c/u",
       "total": "Total (envío acordado con el vendedor)",
       "payment": "Pago",
-      "yourNote": "Tu nota"
+      "yourNote": "Tu nota",
+      "deliveredWithCode": "Confirmado con tu código de entrega."
     },
     "qr": {
       "alt": "QR de pago de {seller}",
@@ -730,6 +735,56 @@
       "confirm": "Sí, cancelar",
       "keep": "Mantenerlo",
       "button": "Cancelar pedido"
+    },
+    "code": {
+      "title": "Tu código de entrega",
+      "hint": "Dáselo al vendedor o al repartidor solo cuando tengas el pedido en tus manos: con él lo marcan como entregado."
+    },
+    "disputeBadge": "Problema reportado",
+    "dispute": {
+      "title": "Problema con este pedido",
+      "report": "Reportar un problema",
+      "deadline": "¿Algo salió mal con tu pedido? Puedes reportar un problema hasta el {date}.",
+      "inTransit": "¿No llegó o algo está mal? Repórtalo y conversa con el vendedor aquí.",
+      "mediation": "ServBo media entre tú y el vendedor y deja la conversación registrada. No retenemos ni devolvemos dinero.",
+      "reason": "¿Qué pasó?",
+      "reasons": {
+        "not_received": "No llegó",
+        "not_as_described": "No es lo anunciado",
+        "damaged": "Llegó dañado",
+        "wrong_item": "Producto equivocado",
+        "other": "Otra cosa"
+      },
+      "description": "Cuéntanos qué pasó",
+      "descriptionHint": "Al menos {min} caracteres.",
+      "photos": "Fotos (hasta {max})",
+      "addPhotos": "Agregar fotos",
+      "removePhoto": "Quitar foto",
+      "photoAlt": "Foto adjunta al reporte",
+      "tooManyPhotos": "Puedes adjuntar hasta {max} fotos.",
+      "photoTooLarge": "Cada foto debe pesar 5 MB o menos.",
+      "submit": "Enviar reporte",
+      "cancel": "Cancelar",
+      "status": {
+        "open": "Abierto",
+        "closed": "Cerrado",
+        "withdrawn": "Resuelto"
+      },
+      "openedOn": "Reportado el {date} · {reason}",
+      "author": {
+        "buyer": "Tú",
+        "seller": "{name} (vendedor)",
+        "staff": "Soporte de ServBo"
+      },
+      "reply": "Escribe un mensaje",
+      "send": "Enviar",
+      "withdraw": "El problema está resuelto",
+      "withdrawQuestion": "¿Marcar el problema como resuelto y cerrar el reporte?",
+      "withdrawNote": "Opcional: ¿cómo se resolvió?",
+      "withdrawConfirm": "Sí, cerrarlo",
+      "keep": "Dejarlo abierto",
+      "closedNote": "Soporte de ServBo cerró este reporte: {note}",
+      "withdrawnNote": "Marcaste el problema como resuelto."
     }
   },
   "reviews": {
