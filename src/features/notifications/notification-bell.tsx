@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { useOrdersEnabled } from "@/hooks/use-features";
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -26,6 +27,7 @@ export function NotificationBell() {
   const markOne = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const queryClient = useQueryClient();
+  const ordersEnabled = useOrdersEnabled();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -130,19 +132,19 @@ export function NotificationBell() {
             <div className="px-4 py-10 text-center">
               <Bell className="mx-auto mb-2 text-subtle" size={22} />
               <p className="text-sm font-medium">{t("empty")}</p>
-              <p className="mt-1 text-xs text-muted">{t("emptyHint")}</p>
+              <p className="mt-1 text-xs text-muted">
+                {ordersEnabled ? t("emptyHint") : t("emptyHintCatalog")}
+              </p>
             </div>
           ) : (
             <ul className="divide-y divide-line overflow-y-auto overscroll-contain">
-              {notifications.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    className={`flex gap-3 px-4 py-3 transition hover:bg-surface-2/60 focus-visible:bg-surface-2/60 focus-visible:outline-none ${
-                      item.read_at ? "" : "bg-accent-soft/30"
-                    }`}
-                    href={notificationPath(item)}
-                    onClick={() => openItem(item)}
-                  >
+              {notifications.map((item) => {
+                const href = notificationPath(item, ordersEnabled);
+                const className = `flex w-full gap-3 px-4 py-3 text-left transition hover:bg-surface-2/60 focus-visible:bg-surface-2/60 focus-visible:outline-none ${
+                  item.read_at ? "" : "bg-accent-soft/30"
+                }`;
+                const content = (
+                  <>
                     <span
                       aria-hidden
                       className={`mt-1.5 size-2 shrink-0 rounded-full ${
@@ -169,9 +171,34 @@ export function NotificationBell() {
                         <span className="sr-only"> {t("unread")}</span>
                       )}
                     </span>
-                  </Link>
-                </li>
-              ))}
+                  </>
+                );
+                return (
+                  <li key={item.id}>
+                    {/* Nothing to open (no link, orders off): reading it
+                        only marks it read. */}
+                    {href ? (
+                      <Link
+                        className={className}
+                        href={href}
+                        onClick={() => openItem(item)}
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      <button
+                        className={className}
+                        onClick={() => {
+                          if (!item.read_at) markOne.mutate(item.id);
+                        }}
+                        type="button"
+                      >
+                        {content}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

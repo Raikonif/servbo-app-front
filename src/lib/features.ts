@@ -1,4 +1,5 @@
 import { request } from "@/lib/auth/client";
+import { AuthError } from "@/lib/auth/errors";
 import { serverApiUrl } from "@/lib/catalog";
 
 // Backend kill switches (GET /api/features/, public). With `payments` off the
@@ -7,19 +8,39 @@ import { serverApiUrl } from "@/lib/catalog";
 // default, openspec free-publishing-bob) publishing and editing are free and
 // the API lists no packs and refuses promotion codes, so every credit surface
 // (wallets, packs, prices, codes, /billing, /pricing) is hidden too. Becoming
-// a seller and cash orders keep working with both off.
-export type Features = { payments: boolean; credits: boolean };
+// a seller and cash orders keep working with both off. With `orders` off (the
+// production default, openspec catalog-mode) the storefront is a catalog: no
+// cart, checkout or order actions; listings offer "Contact on WhatsApp" and
+// users keep a read-only history of their own orders.
+export type Features = { payments: boolean; credits: boolean; orders: boolean };
 
-// A missing or failed answer hides payments and credits: showing a QR or a
-// pack that the API then rejects is worse than hiding one that works.
-export const FEATURES_OFF: Features = { payments: false, credits: false };
+// A missing or failed answer hides payments, credits and orders: showing a QR,
+// a pack or a cart that the API then rejects is worse than hiding one that
+// works.
+export const FEATURES_OFF: Features = {
+  payments: false,
+  credits: false,
+  orders: false,
+};
 
 export const featureKeys = { all: ["features"] as const };
 
 const toFeatures = (data: Partial<Features> | null | undefined): Features => ({
   payments: data?.payments === true,
   credits: data?.credits === true,
+  orders: data?.orders === true,
 });
+
+// Codes the API answers when a switch was turned off after the page loaded:
+// the switches are refetched so the stale surface disappears.
+const SWITCHED_OFF_CODES = new Set([
+  "PAYMENTS_DISABLED",
+  "CREDITS_DISABLED",
+  "ORDERS_DISABLED",
+]);
+
+export const isSwitchedOffError = (error: unknown) =>
+  error instanceof AuthError && SWITCHED_OFF_CODES.has(error.code);
 
 // Packs are bought with money and pay for credits: both switches must be on
 // (same rule as the API's `credit_packs_on_sale`).

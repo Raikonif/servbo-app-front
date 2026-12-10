@@ -58,18 +58,28 @@ export function DeliveryCode({ code }: { code: string }) {
 }
 
 // Entry point under the order: the thread when there is a report, else the
-// "Report a problem" button while the order allows one.
+// "Report a problem" button while the order allows one. `readOnly` (orders
+// off, openspec catalog-mode): an existing thread stays readable, with no
+// reply, withdraw or new report.
 export function OrderDispute({
   order,
   onChanged,
+  readOnly = false,
 }: {
   order: OrderDetail;
   onChanged: () => void;
+  readOnly?: boolean;
 }) {
   if (order.dispute) {
-    return <DisputeThread onChanged={onChanged} orderId={order.id} />;
+    return (
+      <DisputeThread
+        onChanged={onChanged}
+        orderId={order.id}
+        readOnly={readOnly}
+      />
+    );
   }
-  if (!order.can_dispute) return null;
+  if (!order.can_dispute || readOnly) return null;
   return <ReportProblem onOpened={onChanged} order={order} />;
 }
 
@@ -285,9 +295,11 @@ function PhotoPicker({
 function DisputeThread({
   orderId,
   onChanged,
+  readOnly,
 }: {
   orderId: string;
   onChanged: () => void;
+  readOnly: boolean;
 }) {
   const t = useTranslations("orders.dispute");
   const format = useFormat();
@@ -385,7 +397,7 @@ function DisputeThread({
             <span className="block text-muted">{dispute.resolution_note}</span>
           ) : null}
         </div>
-      ) : (
+      ) : readOnly ? null : (
         <>
           <Reply onSent={update} orderId={orderId} />
           <Withdraw onDone={update} orderId={orderId} />

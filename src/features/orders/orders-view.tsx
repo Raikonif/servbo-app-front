@@ -4,14 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ChevronLeft, ChevronRight, Package } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { usePaymentsEnabled } from "@/hooks/use-features";
+import { useEffect } from "react";
+import { useFeatures, usePaymentsEnabled } from "@/hooks/use-features";
 import { useFormat } from "@/i18n/format";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { getOrders, orderHref, orderKeys } from "@/lib/orders";
 import { StatusBadge } from "./order-badges";
 
 // The buyer's orders, newest first. `?placed=OR-1,OR-2` is where checkout
-// lands: a confirmation banner on top of the list.
+// lands: a confirmation banner on top of the list. With orders off (openspec
+// catalog-mode) it is a read-only history: no banner, and users who never
+// ordered go to their activity instead.
 export function OrdersView() {
   const t = useTranslations("orders");
   const format = useFormat();
@@ -19,10 +22,18 @@ export function OrdersView() {
   const placed = (params.get("placed") ?? "").split(",").filter(Boolean);
   const page = Math.max(1, Number(params.get("page")) || 1);
   const paymentsEnabled = usePaymentsEnabled();
+  const router = useRouter();
+  // Known to be off (not just loading), so a slow switch never redirects.
+  const features = useFeatures().data;
+  const ordersOff = features?.orders === false;
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: orderKeys.list(page),
     queryFn: () => getOrders(page),
   });
+  const noHistory = ordersOff && data?.count === 0;
+  useEffect(() => {
+    if (noHistory) router.replace("/activity");
+  }, [noHistory, router]);
 
   return (
     <main className="mx-auto max-w-4xl px-4 pt-10 pb-24 sm:px-6">
@@ -30,7 +41,7 @@ export function OrdersView() {
         {t("title")}
       </h1>
 
-      {placed.length ? (
+      {placed.length && features?.orders ? (
         <div
           className="mt-6 flex gap-3 rounded-3xl border border-accent/40 bg-accent-soft p-5"
           role="status"
@@ -54,7 +65,7 @@ export function OrdersView() {
         </div>
       ) : null}
 
-      {isPending ? (
+      {isPending || noHistory ? (
         <div className="mt-8 h-48 animate-pulse rounded-3xl bg-surface-2" />
       ) : isError ? (
         <p className="mt-8 text-sm text-danger">

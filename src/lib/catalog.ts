@@ -32,6 +32,20 @@ export type ProductImage = {
   is_main: boolean;
 };
 
+// How a listing's seller can be reached on WhatsApp (openspec catalog-mode
+// D5). Public payloads are cached, so they only ever carry the public link:
+// "members" just says a number exists for signed-in users (GET
+// /api/sellers/<id>/ gives it); null means no reachable WhatsApp.
+export type SellerContactHint = {
+  whatsapp: "public" | "members" | null;
+  wa_link: string | null; // only with "public"
+};
+
+export const NO_SELLER_CONTACT: SellerContactHint = {
+  whatsapp: null,
+  wa_link: null,
+};
+
 export type Product = {
   id: string;
   kind: ListingKind;
@@ -53,6 +67,8 @@ export type Product = {
   main_thumbnail: string | null; // for cards; see ProductImage.thumbnail
   rating_avg: string | null; // visible product reviews, e.g. "4.5"; null if none
   rating_count: number;
+  // Missing in payloads cached before catalog-mode: read it with sellerContactOf.
+  seller_contact?: SellerContactHint;
   is_published?: boolean; // the seller's own list (/api/products/me/) has drafts
   created_at: string; // ISO 8601
   updated_at: string;
@@ -318,6 +334,12 @@ export const listingHref = (listing: Pick<Product, "id" | "kind">) =>
 
 export const storeHref = (slug: string) =>
   `/stores/${encodeURIComponent(slug)}`;
+
+// A payload without the hint (cached before catalog-mode) reads as no
+// reachable WhatsApp: the CTA then leads to the seller's profile.
+export const sellerContactOf = (
+  product: Pick<Product, "seller_contact">,
+): SellerContactHint => product.seller_contact ?? NO_SELLER_CONTACT;
 
 export const sellerHref = (sellerId: string) =>
   `/sellers/${encodeURIComponent(sellerId)}`;

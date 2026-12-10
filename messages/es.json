@@ -34,6 +34,7 @@
     "PAYMENT_PROVIDER_ERROR": "No pudimos generar el QR de pago en este momento. Inténtalo de nuevo en un minuto.",
     "PAYMENTS_DISABLED": "Los pagos con QR no están disponibles por ahora.",
     "CREDITS_DISABLED": "Los códigos no están disponibles por ahora.",
+    "ORDERS_DISABLED": "Los pedidos no están disponibles por ahora.",
     "NO_QR_AVAILABLE": "Todos los QR de pago están en uso. Inténtalo de nuevo en unos minutos.",
     "PROMO_INVALID": "Este código no es válido.",
     "PROMO_EXHAUSTED": "Este código ya se agotó.",
@@ -120,6 +121,7 @@
     "register": {
       "title": "Crea tu cuenta",
       "subtitle": "Regístrate para guardar productos y gestionar tus compras.",
+      "subtitleCatalog": "Regístrate para guardar productos y contactar a los vendedores.",
       "haveAccount": "¿Ya tienes una cuenta? <link>Iniciar sesión</link>",
       "goToSignIn": "Ir a iniciar sesión",
       "username": "Nombre de usuario",
@@ -795,6 +797,8 @@
     "countWord": "{count, plural, one {reseña} other {reseñas}}",
     "emptyProduct": "Los compradores pueden reseñar este producto cuando reciben su pedido.",
     "emptySeller": "Los compradores pueden calificar a este vendedor cuando reciben su pedido.",
+    "emptyProductCatalog": "Las reseñas de este producto aparecerán aquí.",
+    "emptySellerCatalog": "Las calificaciones de este vendedor aparecerán aquí.",
     "loadError": "No pudimos cargar las reseñas.",
     "tryAgain": "Inténtalo de nuevo",
     "loadMore": "Ver más reseñas",
@@ -842,6 +846,7 @@
     "loadError": "No se pudieron cargar las notificaciones.",
     "empty": "Aún no tienes notificaciones",
     "emptyHint": "Aquí aparecen las novedades de tus pedidos, ofertas y consultas.",
+    "emptyHintCatalog": "Aquí aparecen las novedades de tus ofertas y consultas.",
     "unread": "(sin leer)",
     "when": {
       "now": "ahora",
@@ -1018,6 +1023,7 @@
   },
   "seo": {
     "homeDescription": "Explora y compra productos de vendedores independientes en Bolivia, todo en un solo lugar.",
+    "homeDescriptionCatalog": "Explora productos de vendedores independientes en Bolivia y contáctalos directo por WhatsApp, todo en un solo lugar.",
     "sellersDescription": "Conoce a los vendedores independientes de Servbo y sus productos.",
     "pricingDescription": "Vender en Servbo es gratis: recibe créditos gratis cada ciclo para publicar y compra paquetes de créditos que no vencen.",
     "servicesDescription": "Encuentra servicios en Bolivia: plomería, clases, diseño, eventos y más. Pide cotizaciones gratis.",
@@ -1031,6 +1037,14 @@
     "whatsappHint": "Se guarda en tu perfil. Solo lo verá la otra persona si se acepta.",
     "whatsappInvalid": "Escribe un número de 8 a 15 dígitos, por ejemplo 71234567.",
     "revealed": "Contacto de {name}",
+    "listing": {
+      "button": "Contactar por WhatsApp",
+      "message": "Hola, vi «{name}» en Servbo: {url}",
+      "signInHint": "Inicia sesión para ver el WhatsApp del vendedor.",
+      "loading": "Cargando contacto…",
+      "error": "No pudimos cargar el WhatsApp del vendedor.",
+      "profile": "Ver perfil del vendedor"
+    },
     "seller": {
       "title": "Ubicación y contacto",
       "empty": "Este vendedor todavía no compartió su ubicación ni su contacto.",

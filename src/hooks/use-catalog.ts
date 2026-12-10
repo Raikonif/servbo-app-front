@@ -13,11 +13,12 @@ import {
 const retryUnlessNotFound = (count: number, error: Error) =>
   (error as { status?: number }).status !== 404 && count < 2;
 
-export function useSeller(id: string) {
+export function useSeller(id: string, { enabled = true } = {}) {
   return useQuery({
     queryKey: catalogKeys.seller(id),
     queryFn: () => getSeller(id),
     retry: retryUnlessNotFound,
+    enabled,
   });
 }
 

@@ -4,6 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
+import { useOrdersEnabled } from "@/hooks/use-features";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   sendEmailVerification,
@@ -18,6 +19,8 @@ import { GoogleButton } from "./google-button";
 
 export function RegisterForm() {
   const t = useTranslations("auth");
+  // Orders off (openspec catalog-mode): no purchases to manage.
+  const ordersEnabled = useOrdersEnabled();
   const locale = useLocale();
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
@@ -93,7 +96,9 @@ export function RegisterForm() {
           </Link>
         ),
       })}
-      subtitle={t("register.subtitle")}
+      subtitle={
+        ordersEnabled ? t("register.subtitle") : t("register.subtitleCatalog")
+      }
       title={t("register.title")}
     >
       {error ? (

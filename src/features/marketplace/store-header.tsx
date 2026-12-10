@@ -6,6 +6,7 @@ import { UserMenu } from "@/features/auth/user-menu";
 import { CartLink } from "@/features/cart/cart-link";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 import { NotificationBell } from "@/features/notifications/notification-bell";
+import { useOrdersEnabled } from "@/hooks/use-features";
 import { Link, usePathname } from "@/i18n/navigation";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -17,6 +18,9 @@ export function StoreHeader() {
   const t = useTranslations("header");
   // Locale-aware: unprefixed ("/", "/products/…"), so matching stays simple.
   const pathname = usePathname();
+  // No cart while orders are off (openspec catalog-mode); the four sections
+  // stay, "Comprar" included (buy requests).
+  const ordersEnabled = useOrdersEnabled();
 
   const navItems: NavItem[] = [
     { href: "/", label: t("products"), match: ["/products"] },
@@ -98,7 +102,7 @@ export function StoreHeader() {
           </span>
           <ThemeToggle />
           <NotificationBell />
-          <CartLink />
+          {ordersEnabled ? <CartLink /> : null}
           <UserMenu />
         </div>
       </div>

@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import { useCreditsEnabled } from "@/hooks/use-features";
+import { useCreditsEnabled, useOrdersEnabled } from "@/hooks/use-features";
+import { useHasOrders } from "@/hooks/use-orders";
 import { displayName, useSession, useSetSession } from "@/hooks/use-session";
 import { Link, usePathname } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth/client";
@@ -43,6 +44,10 @@ export function UserMenu() {
   const panelId = useId();
   // Billing is credits and pack receipts: gone while credits are off.
   const creditsEnabled = useCreditsEnabled();
+  // Orders off (openspec catalog-mode): the read-only history only for those
+  // who ordered before.
+  const ordersEnabled = useOrdersEnabled();
+  const { hasOrders } = useHasOrders();
 
   // Close on navigation.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs on path change only
@@ -121,7 +126,9 @@ export function UserMenu() {
   // (openspec marketplace-sections D7).
   const links: MenuLink[] = [
     { href: "/activity", label: t("activity"), icon: Activity },
-    { href: "/orders", label: t("orders"), icon: Package },
+    ...(ordersEnabled || hasOrders
+      ? [{ href: "/orders", label: t("orders"), icon: Package }]
+      : []),
     { href: "/profile", label: t("profile"), icon: UserRound },
     ...(creditsEnabled
       ? [{ href: "/billing", label: t("billing"), icon: CreditCard }]

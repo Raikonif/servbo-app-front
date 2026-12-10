@@ -158,6 +158,7 @@ export const orderKeys = {
   detail: (id: string) => ["orders", "detail", id] as const,
   dispute: (id: string) => ["orders", "dispute", id] as const,
   lastDelivery: ["orders", "last-delivery"] as const,
+  count: ["orders", "count"] as const,
 };
 
 export async function placeOrders(groups: CheckoutGroup[]) {
@@ -196,6 +197,14 @@ export const getOrders = async (page = 1) =>
   (await request<Page<OrderSummary>>(`/api/orders/?page=${page}`, {
     raw: true,
   })) ?? { count: 0, next: null, previous: null, results: [] };
+
+// How many orders the buyer ever placed: one tiny page, its `count` only.
+export const getOrderCount = async () =>
+  (
+    await request<Page<OrderSummary>>("/api/orders/?page_size=1", {
+      raw: true,
+    })
+  )?.count ?? 0;
 
 export const getOrder = (id: string) =>
   request<OrderDetail>(`/api/orders/${encodeURIComponent(id)}/`, {

@@ -34,6 +34,7 @@
     "PAYMENT_PROVIDER_ERROR": "We couldn't create the payment QR right now. Try again in a minute.",
     "PAYMENTS_DISABLED": "QR payments aren't available right now.",
     "CREDITS_DISABLED": "Codes aren't available right now.",
+    "ORDERS_DISABLED": "Orders aren't available right now.",
     "NO_QR_AVAILABLE": "All payment QRs are in use right now. Try again in a few minutes.",
     "PROMO_INVALID": "This code is not valid.",
     "PROMO_EXHAUSTED": "This code has been used up.",
@@ -120,6 +121,7 @@
     "register": {
       "title": "Create your account",
       "subtitle": "Sign up to save products and manage your purchases.",
+      "subtitleCatalog": "Sign up to save products and contact sellers.",
       "haveAccount": "Already have an account? <link>Sign in</link>",
       "goToSignIn": "Go to sign in",
       "username": "Username",
@@ -795,6 +797,8 @@
     "countWord": "{count, plural, one {review} other {reviews}}",
     "emptyProduct": "Buyers can review this product once their order is delivered.",
     "emptySeller": "Buyers can rate this seller once their order is delivered.",
+    "emptyProductCatalog": "Reviews of this product will show up here.",
+    "emptySellerCatalog": "Ratings of this seller will show up here.",
     "loadError": "We could not load the reviews.",
     "tryAgain": "Try again",
     "loadMore": "Load more reviews",
@@ -842,6 +846,7 @@
     "loadError": "Could not load notifications.",
     "empty": "No notifications yet",
     "emptyHint": "Updates on your orders, offers and inquiries show up here.",
+    "emptyHintCatalog": "Updates on your offers and inquiries show up here.",
     "unread": "(unread)",
     "when": {
       "now": "now",
@@ -1018,6 +1023,7 @@
   },
   "seo": {
     "homeDescription": "Browse and buy products from independent sellers in Bolivia, all in one place.",
+    "homeDescriptionCatalog": "Browse products from independent sellers in Bolivia and contact them directly on WhatsApp, all in one place.",
     "sellersDescription": "Meet Servbo's independent sellers and their products.",
     "pricingDescription": "Selling on Servbo is free: get free credits every cycle to publish, and buy credit packs that never expire.",
     "servicesDescription": "Find services in Bolivia: plumbing, lessons, design, events and more. Request free quotes.",
@@ -1031,6 +1037,14 @@
     "whatsappHint": "Saved to your profile. The other person only sees it once accepted.",
     "whatsappInvalid": "Enter 8 to 15 digits, for example 71234567.",
     "revealed": "{name}'s contact",
+    "listing": {
+      "button": "Contact on WhatsApp",
+      "message": "Hi, I saw “{name}” on Servbo: {url}",
+      "signInHint": "Sign in to see the seller's WhatsApp.",
+      "loading": "Loading contact…",
+      "error": "We couldn't load the seller's WhatsApp.",
+      "profile": "View seller profile"
+    },
     "seller": {
       "title": "Location and contact",
       "empty": "This seller hasn't shared a location or contact details yet.",

@@ -1,13 +1,20 @@
 import { MapPin, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { AddToCart } from "@/features/cart/add-to-cart";
+import { ContactSellerButton } from "@/features/contact/contact-seller-button";
+import { OrdersGate } from "@/features/orders/orders-gate";
 import { ReviewsSection } from "@/features/reviews/reviews-section";
 import { RatingSummary } from "@/features/reviews/stars";
 import { InquiryForm } from "@/features/services/inquiry-form";
 import { useFormat } from "@/i18n/format";
 import { getPathname, Link } from "@/i18n/navigation";
 import { FORMAT_LOCALE, type Locale } from "@/i18n/routing";
-import { listingHref, type Product, wasModified } from "@/lib/catalog";
+import {
+  listingHref,
+  type Product,
+  sellerContactOf,
+  wasModified,
+} from "@/lib/catalog";
 import { catalogBase } from "@/lib/catalog-query";
 import { ratingNumber } from "@/lib/reviews";
 import { absoluteUrl } from "@/lib/site";
@@ -21,7 +28,9 @@ export const productTitleId = (id: string) => `product-title-${id}`;
 
 // One server component for both the modal and the full page, so a shared
 // link shows exactly what the modal showed. Everything here is in the HTML.
-// Services get the quote form instead of the cart, and no reviews.
+// Services get the quote form instead of the cart, and no reviews. With
+// orders off (openspec catalog-mode) products offer WhatsApp instead of the
+// cart and no stock; services add WhatsApp under the quote form.
 export function ProductDetail({ product }: { product: Product }) {
   const t = useTranslations("catalog.detail");
   const modalities = useTranslations("catalog.modality");
@@ -30,6 +39,21 @@ export function ProductDetail({ product }: { product: Product }) {
   const priceLabel = useListingPrice();
   const modified = wasModified(product);
   const isService = product.kind === "service";
+  const contact = (
+    <ContactSellerButton
+      contact={sellerContactOf(product)}
+      listing={{
+        id: product.id,
+        kind: product.kind,
+        name: product.name,
+        seller: product.seller,
+      }}
+      listingUrl={absoluteUrl(
+        getPathname({ href: listingHref(product), locale }),
+      )}
+      variant={isService ? "secondary" : "primary"}
+    />
+  );
 
   return (
     <article className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12">
@@ -92,17 +116,25 @@ export function ProductDetail({ product }: { product: Product }) {
           )}
           {product.store ? <StoreBadge store={product.store} /> : null}
           {isService ? (
-            <InquiryForm
-              className="max-w-md"
-              serviceId={product.id}
-              sellerId={product.seller}
-            />
+            <>
+              <InquiryForm
+                className="max-w-md"
+                serviceId={product.id}
+                sellerId={product.seller}
+              />
+              <OrdersGate off={<div className="max-w-md">{contact}</div>} />
+            </>
           ) : (
-            <AddToCart
-              className="max-w-md"
-              productId={product.id}
-              sellerId={product.seller}
-              stock={product.stock}
+            <OrdersGate
+              off={<div className="max-w-md">{contact}</div>}
+              on={
+                <AddToCart
+                  className="max-w-md"
+                  productId={product.id}
+                  sellerId={product.seller}
+                  stock={product.stock}
+                />
+              }
             />
           )}
         </header>
@@ -128,21 +160,26 @@ export function ProductDetail({ product }: { product: Product }) {
           </p>
         ) : null}
 
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm">
+        {/* Without the stock cell (orders off) the last fact spans the row. */}
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm [&>*:last-child:nth-child(odd)]:col-span-2">
           {isService ? (
             <div className="bg-surface p-4">
               <dt className="text-xs text-muted">{t("city")}</dt>
               <dd className="mt-1 font-medium">{product.city || "—"}</dd>
             </div>
           ) : (
-            <div className="bg-surface p-4">
-              <dt className="text-xs text-muted">{t("stock")}</dt>
-              <dd className="mt-1 font-medium">
-                {product.stock > 0
-                  ? t("available", { count: product.stock })
-                  : t("outOfStock")}
-              </dd>
-            </div>
+            <OrdersGate
+              on={
+                <div className="bg-surface p-4">
+                  <dt className="text-xs text-muted">{t("stock")}</dt>
+                  <dd className="mt-1 font-medium">
+                    {product.stock > 0
+                      ? t("available", { count: product.stock })
+                      : t("outOfStock")}
+                  </dd>
+                </div>
+              }
+            />
           )}
           <div className="bg-surface p-4">
             <dt className="text-xs text-muted">

@@ -62,7 +62,7 @@ function renderCheckout({
     authenticated: true,
     user: { id: "u1" },
   });
-  client.setQueryData(featureKeys.all, { payments });
+  client.setQueryData(featureKeys.all, { payments, orders: true });
   client.setQueryData(cartKeys.cart, cart(acceptsQr));
   client.setQueryData(orderKeys.lastDelivery, null);
   return render(

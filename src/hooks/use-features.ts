@@ -33,3 +33,9 @@ export function useCreditsEnabled() {
 export function useCreditPacksOnSale() {
   return creditPacksOnSale(useFeatures().data ?? FEATURES_OFF);
 }
+
+// Cart, checkout and order actions (openspec catalog-mode). False while
+// loading too, so no cart flashes in on a catalog-only site.
+export function useOrdersEnabled() {
+  return (useFeatures().data ?? FEATURES_OFF).orders;
+}

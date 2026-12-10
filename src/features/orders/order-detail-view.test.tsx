@@ -74,9 +74,10 @@ function renderOrder(
   payments: boolean,
   changes: Partial<OrderDetail> = {},
   dispute?: Dispute,
+  orders = true,
 ) {
   const client = new QueryClient();
-  client.setQueryData(featureKeys.all, { payments });
+  client.setQueryData(featureKeys.all, { payments, orders });
   client.setQueryData(orderKeys.detail(order.id), {
     ...order,
     // The API sends no QR while payments are off.
@@ -226,5 +227,99 @@ describe("Delivery code and problem reports", () => {
     ).toBeTruthy();
     expect(screen.getByText(/El vendedor repuso el producto\./)).toBeTruthy();
     expect(screen.queryByLabelText(es.orders.dispute.reply)).toBeNull();
+  });
+});
+
+describe("OrderDetailView while orders are off (catalog mode)", () => {
+  it("shows a pending QR order without paying, deadline or cancel", () => {
+    renderOrder(true, {}, undefined, false);
+    expect(screen.getByText(es.orders.status.pending_payment)).toBeTruthy();
+    expect(screen.getByText(/Mate/)).toBeTruthy();
+    expect(screen.queryByRole("img", { name: /QR de pago/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: es.orders.qr.attach }),
+    ).toBeNull();
+    expect(screen.queryByText(es.orders.detail.sellerWillConfirm)).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: es.orders.cancel.button }),
+    ).toBeNull();
+  });
+
+  it("hides the delivery code and the received button", () => {
+    renderOrder(
+      true,
+      {
+        status: "shipped",
+        payment_method: "cash",
+        expires_at: null,
+        buyer_can_cancel: false,
+        delivery_code: "042917",
+      },
+      undefined,
+      false,
+    );
+    expect(
+      screen.getAllByText(es.orders.status.shipped).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByTestId("delivery-code")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: es.orders.received.button }),
+    ).toBeNull();
+  });
+
+  it("offers no report or rating on a delivered order", () => {
+    renderOrder(
+      true,
+      { ...delivered, can_dispute: true, dispute_deadline: "2099-01-01" },
+      undefined,
+      false,
+    );
+    expect(
+      screen.queryByRole("button", { name: es.orders.dispute.report }),
+    ).toBeNull();
+    expect(screen.queryByText(es.reviews.rate.title)).toBeNull();
+  });
+
+  it("keeps an open report readable without reply or withdraw", () => {
+    const dispute: Dispute = {
+      id: "d1",
+      status: "open",
+      reason: "damaged",
+      opened_at: "2026-11-03T12:00:00Z",
+      order: { id: "o1", code: "OR-000001", status: "delivered" },
+      last_message_at: "2026-11-03T12:00:00Z",
+      closed_at: null,
+      closed_by_role: null,
+      resolution_note: "",
+      messages: [
+        {
+          id: 1,
+          author_role: "buyer",
+          author_name: "Ana",
+          body: "Llegó con la tapa rota.",
+          photos: [],
+          created_at: "2026-11-03T12:00:00Z",
+        },
+      ],
+    };
+    renderOrder(
+      true,
+      {
+        ...delivered,
+        dispute: {
+          id: "d1",
+          status: "open",
+          reason: "damaged",
+          opened_at: dispute.opened_at,
+        },
+      },
+      dispute,
+      false,
+    );
+    expect(screen.getByText("Llegó con la tapa rota.")).toBeTruthy();
+    expect(screen.queryByLabelText(es.orders.dispute.reply)).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: es.orders.dispute.withdraw }),
+    ).toBeNull();
   });
 });

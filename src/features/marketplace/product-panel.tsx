@@ -1,13 +1,22 @@
 import { ImageIcon, Images, MessageSquareQuote, X } from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AddToCart } from "@/features/cart/add-to-cart";
+import { ContactSellerButton } from "@/features/contact/contact-seller-button";
+import { OrdersGate } from "@/features/orders/orders-gate";
 import { ReviewsSection } from "@/features/reviews/reviews-section";
 import { RatingSummary } from "@/features/reviews/stars";
 import { useFormat } from "@/i18n/format";
-import { Link } from "@/i18n/navigation";
-import { type Product, wasModified } from "@/lib/catalog";
+import { getPathname, Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import {
+  listingHref,
+  type Product,
+  sellerContactOf,
+  wasModified,
+} from "@/lib/catalog";
 import { ratingNumber } from "@/lib/reviews";
+import { absoluteUrl } from "@/lib/site";
 import { FavoriteButton } from "./favorite-button";
 import { useListingPrice } from "./listing-price";
 import { PanelKeys } from "./panel-keys";
@@ -36,6 +45,24 @@ export function ProductPanel({
   const photos = product.images.length;
   // Services: no cart, no stock, no reviews (a quote request instead).
   const isService = product.kind === "service";
+  const locale = useLocale() as Locale;
+  // Orders off (openspec catalog-mode): WhatsApp instead of the cart, and as
+  // a second action under a service's quote request.
+  const contact = (
+    <ContactSellerButton
+      contact={sellerContactOf(product)}
+      listing={{
+        id: product.id,
+        kind: product.kind,
+        name: product.name,
+        seller: product.seller,
+      }}
+      listingUrl={absoluteUrl(
+        getPathname({ href: listingHref(product), locale }),
+      )}
+      variant={isService ? "secondary" : "primary"}
+    />
+  );
 
   return (
     <>
@@ -146,7 +173,8 @@ export function ProductPanel({
               </p>
             ) : null}
 
-            <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm">
+            {/* Without the stock fact (orders off) the last one spans the row. */}
+            <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm [&>*:last-child:nth-child(odd)]:col-span-2">
               <PanelFact
                 label={t("seller")}
                 value={product.seller_name || "—"}
@@ -157,12 +185,16 @@ export function ProductPanel({
                   value={product.modality ? modalities(product.modality) : "—"}
                 />
               ) : (
-                <PanelFact
-                  label={t("stock")}
-                  value={
-                    product.stock > 0
-                      ? t("available", { count: product.stock })
-                      : t("soldOut")
+                <OrdersGate
+                  on={
+                    <PanelFact
+                      label={t("stock")}
+                      value={
+                        product.stock > 0
+                          ? t("available", { count: product.stock })
+                          : t("soldOut")
+                      }
+                    />
                   }
                 />
               )}
@@ -206,20 +238,28 @@ export function ProductPanel({
           <div className="flex flex-col gap-2 border-t border-line p-4">
             {isService ? (
               // The quote form lives on the detail.
-              <SeeMoreLink
-                className="h-11 w-full rounded-full bg-accent text-sm font-semibold text-accent-fg transition hover:bg-accent-hover"
-                kind="service"
-                productId={product.id}
-              >
-                <MessageSquareQuote aria-hidden size={16} />
-                {t("requestQuote")}
-              </SeeMoreLink>
+              <>
+                <SeeMoreLink
+                  className="h-11 w-full rounded-full bg-accent text-sm font-semibold text-accent-fg transition hover:bg-accent-hover"
+                  kind="service"
+                  productId={product.id}
+                >
+                  <MessageSquareQuote aria-hidden size={16} />
+                  {t("requestQuote")}
+                </SeeMoreLink>
+                <OrdersGate off={contact} />
+              </>
             ) : (
               <>
-                <AddToCart
-                  productId={product.id}
-                  sellerId={product.seller}
-                  stock={product.stock}
+                <OrdersGate
+                  off={contact}
+                  on={
+                    <AddToCart
+                      productId={product.id}
+                      sellerId={product.seller}
+                      stock={product.stock}
+                    />
+                  }
                 />
                 <SeeMoreLink
                   className="h-11 w-full rounded-full border border-line text-sm font-semibold text-fg transition hover:border-line-strong hover:bg-surface-2"

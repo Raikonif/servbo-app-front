@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { ratingNumber } from "@/lib/reviews";
 import { ReviewList } from "./review-list";
+import { ReviewsEmpty } from "./reviews-empty";
 import { Stars } from "./stars";
 
 // Rating summary + review list for a product or a seller. The summary comes
@@ -57,9 +58,7 @@ export function ReviewsSection({
       {rated ? (
         <ReviewList id={id} kind={kind} />
       ) : (
-        <p className="text-sm text-muted">
-          {kind === "product" ? t("emptyProduct") : t("emptySeller")}
-        </p>
+        <ReviewsEmpty kind={kind} />
       )}
     </section>
   );

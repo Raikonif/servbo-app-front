@@ -71,12 +71,17 @@ const ACCESS_KINDS = new Set([
 
 // The API links to the storefront by absolute URL; navigate by its path so
 // the router stays client-side. Creator-app links (/dashboard/…) stay
-// absolute. Falls back to /become-a-vendor for access notices, else orders.
+// absolute. Falls back to /become-a-vendor for access notices, else orders;
+// with orders off (openspec catalog-mode) there is no orders page to fall
+// back to, so a notice without a link opens nothing (null).
 // Paths are unprefixed: a "/es/…" link loses its locale so the locale-aware
 // Link opens it in the visitor's current language.
 const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 
-export const notificationPath = (notification: NotificationItem) => {
+export const notificationPath = (
+  notification: NotificationItem,
+  ordersEnabled: boolean,
+): string | null => {
   try {
     const url = new URL(notification.link ?? "");
     if (url.pathname.startsWith("/dashboard")) return url.href;
@@ -86,6 +91,7 @@ export const notificationPath = (notification: NotificationItem) => {
     if (notification.subscription || ACCESS_KINDS.has(notification.kind)) {
       return "/become-a-vendor";
     }
+    if (!ordersEnabled) return null;
     return notification.order
       ? `/orders/${encodeURIComponent(notification.order)}`
       : "/orders";

@@ -11,7 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { RateOrder } from "@/features/reviews/rate-order";
-import { usePaymentsEnabled } from "@/hooks/use-features";
+import { useOrdersEnabled, usePaymentsEnabled } from "@/hooks/use-features";
 import { useNow } from "@/hooks/use-now";
 import { useFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
@@ -32,7 +32,9 @@ const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
 // One order for its buyer: progress, what to pay and how, receipt upload,
-// "I received it" and cancel (openspec order-fulfillment D6).
+// "I received it" and cancel (openspec order-fulfillment D6). With orders off
+// (openspec catalog-mode) it is read-only: status, items and totals, and an
+// existing problem report's thread, without any action.
 export function OrderDetailView({ orderId }: { orderId: string }) {
   const t = useTranslations("orders");
   const format = useFormat();
@@ -40,6 +42,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
   // Payments switched off: no QR, no receipt upload and no "pay by QR"
   // wording; a QR order placed before the switch waits for the seller.
   const paymentsEnabled = usePaymentsEnabled();
+  const readOnly = !useOrdersEnabled();
   const {
     data: order,
     isPending,
@@ -164,7 +167,9 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
         </div>
       ) : null}
 
-      {order.delivery_code ? <DeliveryCode code={order.delivery_code} /> : null}
+      {order.delivery_code && !readOnly ? (
+        <DeliveryCode code={order.delivery_code} />
+      ) : null}
 
       {order.fulfilment_note ? (
         <div className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm">
@@ -173,11 +178,11 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
         </div>
       ) : null}
 
-      {pending && order.expires_at && paymentsEnabled ? (
+      {pending && order.expires_at && paymentsEnabled && !readOnly ? (
         <PaymentDeadline expiresAt={order.expires_at} />
       ) : null}
 
-      {pending && order.payment_method === "qr" ? (
+      {pending && order.payment_method === "qr" && !readOnly ? (
         paymentsEnabled ? (
           <PayByQr onUpdated={update} order={order} />
         ) : (
@@ -248,9 +253,12 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
         ) : null}
       </dl>
 
-      {order.status === "delivered" ? <RateOrder order={order} /> : null}
+      {order.status === "delivered" && !readOnly ? (
+        <RateOrder order={order} />
+      ) : null}
 
-      {order.status === "shipped" || order.status === "ready_for_pickup" ? (
+      {(order.status === "shipped" || order.status === "ready_for_pickup") &&
+      !readOnly ? (
         <ConfirmReceived onUpdated={update} orderId={order.id} />
       ) : null}
       <OrderDispute
@@ -258,8 +266,9 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
           void queryClient.invalidateQueries({ queryKey: orderKeys.all })
         }
         order={order}
+        readOnly={readOnly}
       />
-      {order.buyer_can_cancel ? (
+      {order.buyer_can_cancel && !readOnly ? (
         <CancelOrder onUpdated={update} orderId={order.id} />
       ) : null}
     </Shell>
