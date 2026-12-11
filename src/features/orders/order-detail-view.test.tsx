@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { featureKeys } from "@/lib/features";
-import { type OrderDetail, orderKeys } from "@/lib/orders";
+import { type Dispute, type OrderDetail, orderKeys } from "@/lib/orders";
 import es from "../../../messages/es.json";
 import { OrderDetailView } from "./order-detail-view";
 
@@ -33,6 +33,7 @@ const order: OrderDetail = {
   payment_method: "qr",
   delivery_method: "delivery",
   has_receipt: false,
+  dispute: null,
   created_at: "2026-11-01T10:00:00Z",
   items: [
     {
@@ -64,16 +65,25 @@ const order: OrderDetail = {
   cancelled_by: "",
   cancel_reason: "",
   updated_at: "2026-11-01T10:00:00Z",
+  delivery_code: null,
+  can_dispute: false,
+  dispute_deadline: null,
 };
 
-function renderOrder(payments: boolean) {
+function renderOrder(
+  payments: boolean,
+  changes: Partial<OrderDetail> = {},
+  dispute?: Dispute,
+) {
   const client = new QueryClient();
   client.setQueryData(featureKeys.all, { payments });
   client.setQueryData(orderKeys.detail(order.id), {
     ...order,
     // The API sends no QR while payments are off.
     payment_qr_url: payments ? order.payment_qr_url : null,
+    ...changes,
   });
+  if (dispute) client.setQueryData(orderKeys.dispute(order.id), dispute);
   return render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="es" messages={es}>
@@ -108,5 +118,113 @@ describe("OrderDetailView with a QR order awaiting payment", () => {
     expect(
       screen.getByRole("button", { name: es.orders.cancel.button }),
     ).toBeTruthy();
+  });
+});
+
+const delivered: Partial<OrderDetail> = {
+  status: "delivered",
+  payment_method: "cash",
+  payment_qr_url: null,
+  expires_at: null,
+  buyer_can_cancel: false,
+  delivered_at: "2026-11-03T10:00:00Z",
+  delivered_by: "code",
+};
+
+describe("Delivery code and problem reports", () => {
+  it("shows the delivery code only while the API sends it", () => {
+    renderOrder(true, {
+      status: "shipped",
+      payment_method: "cash",
+      expires_at: null,
+      delivery_code: "042917",
+    });
+    expect(screen.getByTestId("delivery-code").textContent).toBe("042917");
+    expect(screen.getByText(es.orders.code.hint)).toBeTruthy();
+    cleanup();
+    renderOrder(true);
+    expect(screen.queryByTestId("delivery-code")).toBeNull();
+  });
+
+  it("says a delivered order was confirmed with the code and offers a report until the deadline", () => {
+    renderOrder(true, {
+      ...delivered,
+      can_dispute: true,
+      dispute_deadline: "2026-11-06T10:00:00Z",
+    });
+    expect(screen.getByText(es.orders.detail.deliveredWithCode)).toBeTruthy();
+    const report = screen.getByRole("button", {
+      name: es.orders.dispute.report,
+    });
+    fireEvent.click(report);
+    const submit = screen.getByRole("button", {
+      name: es.orders.dispute.submit,
+    }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(es.orders.dispute.reasons.damaged));
+    fireEvent.change(screen.getByLabelText(es.orders.dispute.description), {
+      target: { value: "Llegó con la tapa rota." },
+    });
+    expect(submit.disabled).toBe(false);
+    expect(screen.getByText(es.orders.dispute.mediation)).toBeTruthy();
+  });
+
+  it("hides the report button when the window has passed", () => {
+    renderOrder(true, { ...delivered, can_dispute: false });
+    expect(
+      screen.queryByRole("button", { name: es.orders.dispute.report }),
+    ).toBeNull();
+  });
+
+  it("shows the thread and the staff note of a closed report", () => {
+    const dispute: Dispute = {
+      id: "d1",
+      status: "closed",
+      reason: "damaged",
+      opened_at: "2026-11-03T12:00:00Z",
+      order: { id: "o1", code: "OR-000001", status: "delivered" },
+      last_message_at: "2026-11-04T12:00:00Z",
+      closed_at: "2026-11-05T12:00:00Z",
+      closed_by_role: "staff",
+      resolution_note: "El vendedor repuso el producto.",
+      messages: [
+        {
+          id: 1,
+          author_role: "buyer",
+          author_name: "Ana",
+          body: "Llegó con la tapa rota.",
+          photos: [],
+          created_at: "2026-11-03T12:00:00Z",
+        },
+        {
+          id: 2,
+          author_role: "seller",
+          author_name: "Tienda Uno",
+          body: "Te envío otro mañana.",
+          photos: ["https://cdn.test/p.png"],
+          created_at: "2026-11-04T12:00:00Z",
+        },
+      ],
+    };
+    renderOrder(
+      true,
+      {
+        ...delivered,
+        dispute: {
+          id: "d1",
+          status: "closed",
+          reason: "damaged",
+          opened_at: dispute.opened_at,
+        },
+      },
+      dispute,
+    );
+    expect(screen.getByText("Llegó con la tapa rota.")).toBeTruthy();
+    expect(screen.getByText("Te envío otro mañana.")).toBeTruthy();
+    expect(
+      screen.getByRole("img", { name: es.orders.dispute.photoAlt }),
+    ).toBeTruthy();
+    expect(screen.getByText(/El vendedor repuso el producto\./)).toBeTruthy();
+    expect(screen.queryByLabelText(es.orders.dispute.reply)).toBeNull();
   });
 });
